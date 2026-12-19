@@ -16,4 +16,11 @@ authRouter.post("/register",authController.registerUserController)
  */
 authRouter.post("/login",authController.loginUserController)
 
+/**
+ * @route POST /api/auth/logout
+ * @description Logout a user
+ * @access public
+ */
+authRouter.post("/logout",authController.logoutUserController)
+
 module.exports = authRouter
