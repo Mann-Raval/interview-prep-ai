@@ -42,5 +42,14 @@ export const apiClient = {
       credentials: "include",
     });
     return handleResponse(response);
-  }
+  },
+
+  async postWithForm(endpoint, formData) {
+    const response = await fetch(`${API_BASE_URL}${API_PREFIX}${endpoint}`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
+    return handleResponse(response);
+  },
 };
