@@ -1,22 +1,7 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @theme {
-  --color-bg-base: #01161e;
-  --color-bg-elevated: #124559;
-  --color-bg-card: #0e3747;
-
-  --color-text-primary: #eff6e0;
-  --color-text-secondary: #aec3b0;
-  --color-text-muted: #598392;
-
-  --color-accent: #598392;
-  --color-accent-dim: rgba(89, 131, 146, 0.2);
-
-  --color-danger: #e63946;
-  --color-danger-dim: rgba(230, 57, 70, 0.2);
-
-  --color-hairline: #124559;
-
   --font-display: "Space Grotesk", sans-serif;
   --font-ui: "Space Grotesk", sans-serif;
   --font-body: "Inter", sans-serif;
@@ -29,20 +14,6 @@
 }
 
 @layer base {
-  :root {
-    --bg-base: #01161e;
-    --bg-elevated: #124559;
-    --bg-card: #0e3747;
-    --text-primary: #eff6e0;
-    --text-secondary: #aec3b0;
-    --text-muted: #598392;
-    --accent: #598392;
-    --accent-dim: rgba(89, 131, 146, 0.2);
-    --danger: #e63946;
-    --danger-dim: rgba(230, 57, 70, 0.2);
-    --hairline: #124559;
-  }
-
   * {
     box-sizing: border-box;
   }
@@ -125,14 +96,14 @@
   }
 
   .btn-primary {
-    background: var(--air-force-blue, #598392);
-    color: var(--beige, #eff6e0);
+    background: var(--accent);
+    color: var(--beige);
     box-shadow: 0 4px 20px rgba(89, 131, 146, 0.3);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: var(--dark-teal, #124559);
-    border-color: var(--air-force-blue, #598392);
+    background: var(--dark-teal);
+    border-color: var(--accent);
     transform: translateY(-2px);
     box-shadow: 0 6px 25px rgba(89, 131, 146, 0.4);
   }
@@ -140,13 +111,13 @@
   .btn-secondary {
     background: rgba(18, 69, 89, 0.4);
     color: var(--text-primary);
-    border-color: var(--dark-teal, #124559);
+    border-color: var(--dark-teal);
     backdrop-blur: 8px;
   }
 
   .btn-secondary:hover:not(:disabled) {
     background: rgba(18, 69, 89, 0.8);
-    border-color: var(--air-force-blue, #598392);
+    border-color: var(--accent);
   }
 
   .btn-ghost {

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import gsap from 'gsap'
 import { Button } from '../components/ui/Button'
+import { Header } from '../components/Header'
 import { ScrollReveal } from '../components/ui/ScrollReveal'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { TiltCard } from '../components/ui/TiltCard'
@@ -99,31 +100,7 @@ function DashboardPage() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] relative overflow-hidden font-sans grid-bg">
-      {/* Navigation */}
-      <nav className="relative z-10 max-w-7xl mx-auto px-8 h-20 flex items-center justify-between hairline border-b border-[var(--hairline)]">
-        <div
-          className="flex items-center space-x-4 cursor-pointer group"
-          onClick={() => navigate('/')}
-        >
-          <div className="w-9 h-9 hairline rounded-lg flex items-center justify-center text-accent font-bold text-sm group-hover:border-accent transition-colors bg-accent/10">
-            Interview Prep AI
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display font-semibold tracking-tight text-sm text-text-primary">
-              Skill Gap Analyzer
-            </span>
-            <span className="text-[2xs] text-text-muted font-mono tracking-wider">
-              Dashboard
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            Log out
-          </Button>
-        </div>
-      </nav>
+      <Header />
 
       <main className="relative z-10 max-w-7xl mx-auto px-8 py-10">
         {/* Welcome */}

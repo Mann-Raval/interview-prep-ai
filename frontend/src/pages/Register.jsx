@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
+import { Header } from '../components/Header';
 
 function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -57,16 +58,9 @@ function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--bg-base)] text-[var(--text-primary)] p-6 relative overflow-hidden font-sans grid-bg">
-      <div ref={cardRef} className="w-full max-w-md card p-10 relative z-10">
-        {/* Back link */}
-        <button
-          onClick={() => navigate('/')}
-          className="btn btn-ghost text-xs mb-8 w-full md:w-auto justify-start"
-        >
-          <ArrowLeft size={12} />
-          <span>Back</span>
-        </button>
+      <Header />
 
+      <div ref={cardRef} className="w-full max-w-md card p-10 relative z-10">
         <div ref={formRef} className="space-y-6">
           <div>
             <h2 className="text-3xl md:text-4xl font-medium tracking-tight mb-2">Create account</h2>

@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { LogOut, User, Mail, ShieldCheck, ArrowLeft, ChevronRight } from 'lucide-react'
+import { User, Mail, ShieldCheck, ArrowLeft, ChevronRight } from 'lucide-react'
 import gsap from 'gsap'
+import { Header } from '../components/Header'
+import { Footer } from '../components/Footer'
 import { Button } from '../components/ui/Button'
 import { TiltCard } from '../components/ui/TiltCard'
 import { Card } from '../components/ui/Card'
 
 function ProfilePage() {
-  const { user, logout, isLoading: authLoading } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const [error, setError] = useState('')
-  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const navigate = useNavigate()
   const cardRef = useRef(null)
 
@@ -40,13 +41,11 @@ function ProfilePage() {
   }, [user])
 
   const handleLogout = async () => {
-    setIsLoggingOut(true)
     try {
       await logout()
       navigate('/', { replace: true })
     } catch (err) {
       setError('Logout failed. Please try again.')
-      setIsLoggingOut(false)
     }
   }
 
@@ -60,8 +59,10 @@ function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-base)] text-[var(--text-primary)] p-6 relative overflow-hidden font-sans grid-bg">
-      <div ref={cardRef} className="w-full max-w-2xl card p-8 relative z-10">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)] relative overflow-hidden font-sans grid-bg">
+      <Header />
+
+      <div ref={cardRef} className="flex-1 w-full max-w-2xl card p-8 relative z-10 my-auto">
         <div className="flex items-center justify-between mb-10 pb-8 hairline border-b">
           <div className="flex items-center space-x-4">
             <div className="w-14 h-14 rounded-full hairline flex items-center justify-center text-accent font-bold text-xl bg-accent/10 border-accent/20 animate-float">
@@ -76,15 +77,6 @@ function ProfilePage() {
               </p>
             </div>
           </div>
-
-          <button
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="btn btn-danger text-sm"
-          >
-            <LogOut size={14} />
-            <span>{isLoggingOut ? 'Logging out…' : 'Log out'}</span>
-          </button>
         </div>
 
         {error && (
@@ -135,6 +127,8 @@ function ProfilePage() {
           <span className="font-medium text-text-primary">{user.id || user._id || 'Verified'}</span>
         </div>
       </div>
+
+      <Footer />
     </div>
   )
 }

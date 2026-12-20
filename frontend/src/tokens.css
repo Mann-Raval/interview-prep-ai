@@ -1,0 +1,198 @@
+/* ============================================================
+   Design Tokens — Dark & Light Themes
+   Uses the user's exact palette; light theme derives from same hues
+   ============================================================ */
+
+/* === Dark Theme (default) === */
+[data-theme='dark'] {
+  --bg-base: #01161e;
+  --bg-elevated: #124559;
+  --bg-card: #0e3747;
+  --bg-muted: rgba(1, 22, 30, 0.5);
+
+  --text-primary: #eff6e0;
+  --text-secondary: #aec3b0;
+  --text-muted: #598392;
+  --text-dim: rgba(89, 131, 146, 0.6);
+
+  --accent: #598392;
+  --accent-dim: rgba(89, 131, 146, 0.2);
+  --accent-ghost: rgba(89, 131, 146, 0.1);
+
+  --danger: #e63946;
+  --danger-dim: rgba(230, 57, 70, 0.2);
+
+  --hairline: #124559;
+  --border-subtle: rgba(174, 195, 176, 0.1);
+
+  --ink-black: #01161e;
+  --dark-teal: #124559;
+  --air-force-blue: #598392;
+  --ash-grey: #aec3b0;
+  --beige: #eff6e0;
+}
+
+/* === Light Theme === */
+[data-theme='light'] {
+  --bg-base: #f8fafc;
+  --bg-elevated: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-muted: rgba(248, 250, 252, 0.5);
+
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --text-dim: rgba(100, 116, 139, 0.5);
+
+  --accent: #598392;
+  --accent-dim: rgba(89, 131, 146, 0.15);
+  --accent-ghost: rgba(89, 131, 146, 0.08);
+
+  --danger: #dc2626;
+  --danger-dim: rgba(220, 38, 38, 0.15);
+
+  --hairline: #e2e8f0;
+  --border-subtle: rgba(174, 195, 176, 0.2);
+
+  --ink-black: #01161e;
+  --dark-teal: #124559;
+  --air-force-blue: #598392;
+  --ash-grey: #aec3b0;
+  --beige: #eff6e0;
+}
+
+/* === Base Utilities (shared) === */
+.hairline {
+  border-color: var(--hairline);
+  border-width: 1px;
+  border-style: solid;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(174, 195, 176, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(174, 195, 176, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center center;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -10px rgba(1, 22, 30, 0.7);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+:root {
+  --bg-base: #01161e;
+  --bg-elevated: #124559;
+  --bg-card: #0e3747;
+  --text-primary: #eff6e0;
+  --text-secondary: #aec3b0;
+  --text-muted: #598392;
+  --accent: #598392;
+  --accent-dim: rgba(89, 131, 146, 0.2);
+  --danger: #e63946;
+  --danger-dim: rgba(230, 57, 70, 0.2);
+  --hairline: #124559;
+}
+
+/* === Buttons === */
+
+/* Primary: accent-filled */
+.btn-primary {
+  background: var(--accent);
+  color: var(--beige);
+  box-shadow: 0 4px 20px rgba(89, 131, 146, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--dark-teal);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(89, 131, 146, 0.4);
+}
+
+/* Secondary: muted */
+.btn-secondary {
+  background: rgba(18, 69, 89, 0.4);
+  color: var(--text-primary);
+  border-color: var(--dark-teal);
+  backdrop-blur: 8px;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(18, 69, 89, 0.8);
+  border-color: var(--accent);
+}
+
+/* Ghost: transparent */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: rgba(18, 69, 89, 0.3);
+}
+
+/* Outline variant */
+.btn-outline {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+/* ============================================================
+   Light Theme Overrides — adjust contrast for WCAG
+   ============================================================ */
+
+/* Light: increase contrast on text over light cards */
+[data-theme='light'] .card {
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .btn-primary:hover:not(:disabled) {
+  background: #0f172a;
+  border-color: #598392;
+}
+
+[data-theme='light'] .text-primary {
+  color: #1e293b !important;
+}
+
+[data-theme='light'] .text-secondary {
+  color: #64748b !important;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

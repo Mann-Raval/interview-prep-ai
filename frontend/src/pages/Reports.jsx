@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient } from '../services/apiClient'
-import { ArrowRight, BarChart3, ChevronRight } from 'lucide-react'
+import { BarChart3, ChevronRight } from 'lucide-react'
 import gsap from 'gsap'
 import { Button } from '../components/ui/Button'
+import { Header } from '../components/Header'
+import { Footer } from '../components/Footer'
 import { ScrollReveal } from '../components/ui/ScrollReveal'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { TiltCard } from '../components/ui/TiltCard'
@@ -54,27 +56,7 @@ function ReportsPage() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] font-sans grid-bg">
-      <nav className="relative z-10 max-w-7xl mx-auto px-8 h-20 flex items-center justify-between hairline border-b border-[var(--hairline)]">
-        <div
-          className="flex items-center space-x-4 cursor-pointer group"
-          onClick={() => navigate('/dashboard')}
-        >
-          <div className="w-9 h-9 hairline rounded-lg flex items-center justify-center text-accent font-bold text-sm group-hover:border-accent transition-colors bg-accent/10">
-            Interview Prep AI
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display font-semibold tracking-tight text-sm text-text-primary">
-              Skill Gap Analyzer
-            </span>
-            <span className="text-[2xs] text-text-muted font-mono tracking-wider">
-              All reports
-            </span>
-          </div>
-        </div>
-        <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>
-          Back to dashboard
-        </Button>
-      </nav>
+      <Header />
 
       <main className="relative z-10 max-w-4xl mx-auto px-8 py-10">
         <div className="mb-10">
@@ -151,6 +133,8 @@ function ReportsPage() {
           </div>
         )}
       </main>
+
+      <Footer />
     </div>
   )
 }

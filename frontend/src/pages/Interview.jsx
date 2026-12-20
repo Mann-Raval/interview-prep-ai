@@ -5,6 +5,8 @@ import { apiClient } from '../services/apiClient'
 import { ArrowRight, FileText, RefreshCw } from 'lucide-react'
 import gsap from 'gsap'
 import { Button } from '../components/ui/Button'
+import { Header } from '../components/Header'
+import { Footer } from '../components/Footer'
 import { SectionHeader } from '../components/ui/SectionHeader'
 
 function InterviewPage() {
@@ -141,28 +143,7 @@ function InterviewPage() {
 
   return (
     <div ref={containerRef} className="min-h-screen flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)] font-sans grid-bg">
-      {/* Navigation */}
-      <nav className="relative z-10 max-w-7xl mx-auto px-8 h-20 flex items-center justify-between hairline border-b border-[var(--hairline)]">
-        <div
-          className="flex items-center space-x-4 cursor-pointer group"
-          onClick={() => navigate('/dashboard')}
-        >
-          <div className="w-9 h-9 hairline rounded-lg flex items-center justify-center text-accent font-bold text-sm group-hover:border-accent transition-colors bg-accent/10">
-            Interview Prep AI
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display font-semibold tracking-tight text-sm text-text-primary">
-              Interview Prep AI
-            </span>
-            <span className="text-[2xs] text-text-muted font-mono tracking-wider">
-              New Report
-            </span>
-          </div>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => navigate('/dashboard')}>
-          Back to dashboard
-        </Button>
-      </nav>
+      <Header />
 
       <main className="relative z-10 flex-1 max-w-4xl mx-auto px-8 py-10">
         <div className="anim-form mb-10">
@@ -316,6 +297,8 @@ function InterviewPage() {
           </div>
         </div>
       </section>
+
+      <Footer />
     </div>
   )
 }

@@ -17,10 +17,11 @@ import { Button } from '../components/ui/Button'
 import { ScrollReveal } from '../components/ui/ScrollReveal'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { TiltCard } from '../components/ui/TiltCard'
-import { SkillSphere } from '../components/ui/SkillSphere'
 import { Card } from '../components/ui/Card'
 import { useAuth } from '../hooks/useAuth'
-import { OrbitCardsHero } from '../components/ui/OrbitCardsHero'
+import HangingResume from '../components/ui/HangingResume'
+import { Header } from '../components/Header'
+import { Footer } from '../components/Footer'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -33,7 +34,7 @@ const features = [
   },
   {
     icon: Zap,
-    title: 'Instant skill-gap reports',
+    title: 'Instant interview reports',
     body:
       'Upload your resume, paste a job description, and get a match score, technical and behavioral questions, and a day-wise prep plan.',
   },
@@ -134,70 +135,12 @@ function LandingPage() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] relative overflow-hidden font-sans grid-bg selection:bg-accent selection:text-bg-base">
-      {/* Navigation */}
-      <nav className="relative z-10 max-w-7xl mx-auto px-8 h-24 flex items-center justify-between hairline border-b border-[var(--hairline)]">
-        <div
-          className="flex items-center space-x-4 cursor-pointer group"
-          onClick={() => navigate('/')}
-        >
-          <div className="w-10 h-10 hairline rounded-lg flex items-center justify-center text-[var(--accent)] font-bold text-sm group-hover:border-[var(--accent)] transition-colors bg-accent/10">
-            Interview Prep AI
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display font-semibold tracking-tight text-sm text-[var(--text-primary)]">
-              Interview Prep AI
-            </span>
-            <span className="text-[2xs] text-[var(--text-muted)] font-mono tracking-wider">
-              Interview Prep AI
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-3">
-          {isAuthenticated ? (
-            <Button
-              onClick={() => navigate('/profile')}
-              variant="primary"
-              className="hidden sm:flex"
-            >
-              Profile
-              <ChevronRight size={12} />
-            </Button>
-          ) : (
-            <>
-              <Button
-                onClick={() => navigate('/login')}
-                variant="ghost"
-                size="sm"
-                className="hidden sm:flex"
-              >
-                Log in
-              </Button>
-              <Button
-                onClick={() => navigate('/register')}
-                variant="primary"
-                className="hidden sm:flex"
-              >
-                Create account
-                <ArrowRight size={12} />
-              </Button>
-              <button
-                onClick={() => navigate('/register')}
-                className="btn btn-primary md:hidden text-xs px-4 py-2"
-              >
-                Get started
-              </button>
-            </>
-          )}
-        </div>
-      </nav>
+      <Header />
 
       {/* Hero Section */}
       <main className="relative z-10">
-        <OrbitCardsHero onGetStarted={() => navigate('/register')} />
+        <HangingResume />
       </main>
-
-      {/* Features Section */}
       <section className="relative z-10 py-24 bg-bg-elevated hairline border-y border-[var(--hairline)]">
         <div className="max-w-7xl mx-auto px-8">
           <SectionHeader title="Everything you need" description="One platform for interview preparation, from resume to offer." center />
@@ -262,22 +205,15 @@ function LandingPage() {
               size="lg"
             >
               Create account
-              <ArrowRight size={14} />
             </Button>
-            <Button variant="outline" size="lg">
-              View a sample report
+            <Button variant="outline" size="lg" onClick={() => navigate('/login')}>
+              Log in
             </Button>
-          </div>
-
-          <div className="mt-16 hairline border-t pt-8 flex items-center justify-between text-[2xs] text-text-muted font-mono tracking-wider">
-            <span>© 2026 Interview Prep AI</span>
-            <div className="flex space-x-6">
-              <span className="hover:text-accent cursor-pointer transition-colors">Privacy</span>
-              <span className="hover:text-accent cursor-pointer transition-colors">Terms</span>
-            </div>
           </div>
         </div>
       </section>
+
+      <Footer />
     </div>
   )
 }
