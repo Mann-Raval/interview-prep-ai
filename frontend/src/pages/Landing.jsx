@@ -20,6 +20,7 @@ import { TiltCard } from '../components/ui/TiltCard'
 import { SkillSphere } from '../components/ui/SkillSphere'
 import { Card } from '../components/ui/Card'
 import { useAuth } from '../hooks/useAuth'
+import { OrbitCardsHero } from '../components/ui/OrbitCardsHero'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -140,11 +141,11 @@ function LandingPage() {
           onClick={() => navigate('/')}
         >
           <div className="w-10 h-10 hairline rounded-lg flex items-center justify-center text-[var(--accent)] font-bold text-sm group-hover:border-[var(--accent)] transition-colors bg-accent/10">
-            SGA
+            Interview Prep AI
           </div>
           <div className="flex flex-col">
             <span className="font-display font-semibold tracking-tight text-sm text-[var(--text-primary)]">
-              Skill Gap Analyzer
+              Interview Prep AI
             </span>
             <span className="text-[2xs] text-[var(--text-muted)] font-mono tracking-wider">
               Interview Prep AI
@@ -192,75 +193,8 @@ function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <main className="relative z-10 max-w-7xl mx-auto px-8 py-12 md:py-28">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-start">
-          {/* Left Column */}
-          <div className="anim-block">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 hairline rounded-full text-[2xs] font-mono uppercase tracking-wider text-accent bg-accent/10 border-accent/20 mb-8">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse-glow" />
-              <span>01 · Identity & Growth</span>
-            </div>
-
-            <h1 ref={headlineRef} className="font-display text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.05] text-balance mb-6">
-              <span className="headline-line block">Map your skills.</span>
-              <span className="headline-line block">
-                <em className="font-semibold italic text-accent">Close the gaps.</em>
-              </span>
-              <span className="headline-line block">Get interview-ready.</span>
-            </h1>
-
-            <p className="anim-block mt-6 text-base md:text-lg text-text-secondary font-light max-w-xl leading-relaxed">
-              Upload your resume, match it against any job description, and receive
-              a tailored interview report — technical questions, behavioral prompts,
-              skill-gap analysis, and a day-by-day preparation plan.
-            </p>
-
-            <div className="anim-cta mt-10 flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
-              <Button
-                onClick={() => navigate('/register')}
-                variant="primary"
-                size="lg"
-                className="w-full sm:w-auto"
-              >
-                Start free
-                <ArrowRight size={14} />
-              </Button>
-              <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-                How it works
-              </Button>
-            </div>
-
-            <div className="mt-12 flex items-center space-x-6 text-[2xs] text-text-muted">
-              <div className="flex items-center space-x-2">
-                <Lock size={14} className="text-text-muted" />
-                <span>Encrypted sessions</span>
-              </div>
-              <div className="hairline border-l h-4" />
-              <div className="flex items-center space-x-2">
-                <ShieldCheck size={14} className="text-text-muted" />
-                <span>HTTP-only cookies</span>
-              </div>
-              <div className="hairline border-l h-4" />
-              <div className="flex items-center space-x-2">
-                <UserCheck size={14} className="text-text-muted" />
-                <span>JWT auth</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column - 3D Skill Sphere */}
-          <div className="anim-block relative">
-            <div className="flex justify-end mb-6">
-              <SectionHeader title="Your skill universe" center={false} />
-            </div>
-            <div className="flex justify-center">
-              <SkillSphere skills={skills} size={340} speed={18} />
-            </div>
-            <p className="mt-8 text-center text-[2xs] text-text-muted font-mono tracking-wider">
-              Rotate · Hover · Click
-            </p>
-          </div>
-        </div>
+      <main className="relative z-10">
+        <OrbitCardsHero onGetStarted={() => navigate('/register')} />
       </main>
 
       {/* Features Section */}
@@ -336,7 +270,7 @@ function LandingPage() {
           </div>
 
           <div className="mt-16 hairline border-t pt-8 flex items-center justify-between text-[2xs] text-text-muted font-mono tracking-wider">
-            <span>© 2026 Skill Gap Analyzer</span>
+            <span>© 2026 Interview Prep AI</span>
             <div className="flex space-x-6">
               <span className="hover:text-accent cursor-pointer transition-colors">Privacy</span>
               <span className="hover:text-accent cursor-pointer transition-colors">Terms</span>

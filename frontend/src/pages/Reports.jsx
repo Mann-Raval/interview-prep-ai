@@ -60,7 +60,7 @@ function ReportsPage() {
           onClick={() => navigate('/dashboard')}
         >
           <div className="w-9 h-9 hairline rounded-lg flex items-center justify-center text-accent font-bold text-sm group-hover:border-accent transition-colors bg-accent/10">
-            SGA
+            Interview Prep AI
           </div>
           <div className="flex flex-col">
             <span className="font-display font-semibold tracking-tight text-sm text-text-primary">

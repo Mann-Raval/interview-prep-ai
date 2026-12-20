@@ -16,7 +16,7 @@ import { Button } from '../components/ui/Button'
 import { ScrollReveal } from '../components/ui/ScrollReveal'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { TiltCard } from '../components/ui/TiltCard'
-import { SkillSphere } from '../components/ui/SkillSphere'
+import { SkillMatrix } from '../components/ui/SkillMatrix'
 import { Card } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
 
@@ -106,7 +106,7 @@ function DashboardPage() {
           onClick={() => navigate('/')}
         >
           <div className="w-9 h-9 hairline rounded-lg flex items-center justify-center text-accent font-bold text-sm group-hover:border-accent transition-colors bg-accent/10">
-            SGA
+            Interview Prep AI
           </div>
           <div className="flex flex-col">
             <span className="font-display font-semibold tracking-tight text-sm text-text-primary">
@@ -188,17 +188,17 @@ function DashboardPage() {
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
-          {/* Left: Skill Sphere */}
+          {/* Left: Skill Matrix Breakdown */}
           <div className="lg:col-span-2">
             <Card className="mb-8">
               <div className="p-6">
-                <SectionHeader title="Skill universe" description="Your skills across all reports, visualized in 3D." />
-                <div className="flex justify-center">
-                  <SkillSphere skills={allSkills} size={320} speed={16} />
+                <SectionHeader
+                  title="Competency Matrix"
+                  description="A comprehensive view of your active skills, proficiencies, and targeted gaps."
+                />
+                <div className="mt-4">
+                  <SkillMatrix skills={allSkills} />
                 </div>
-                <p className="mt-6 text-center text-[2xs] text-text-muted font-mono tracking-wider">
-                  Rotate to explore · Hover for severity · Click for details
-                </p>
               </div>
             </Card>
           </div>

@@ -1,14 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient } from '../services/apiClient'
-import { ArrowRight, FileText, ChevronRight, RefreshCw } from 'lucide-react'
+import { ArrowRight, FileText, RefreshCw } from 'lucide-react'
 import gsap from 'gsap'
 import { Button } from '../components/ui/Button'
-import { Input } from '../components/ui/Input'
-import { TiltCard } from '../components/ui/TiltCard'
 import { SectionHeader } from '../components/ui/SectionHeader'
-import { Card } from '../components/ui/Card'
 
 function InterviewPage() {
   const { isAuthenticated } = useAuth()
@@ -19,7 +16,7 @@ function InterviewPage() {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [reportId, setReportId] = useState(null)
-  const dropRef = useRef(null)
+  const fileInputRef = useRef(null)
   const containerRef = useRef(null)
 
   useEffect(() => {
@@ -71,6 +68,10 @@ function InterviewPage() {
       setResumeFile(files[0])
       setError('')
     }
+  }
+
+  const handleDropAreaClick = () => {
+    fileInputRef.current?.click()
   }
 
   const validate = () => {
@@ -147,18 +148,18 @@ function InterviewPage() {
           onClick={() => navigate('/dashboard')}
         >
           <div className="w-9 h-9 hairline rounded-lg flex items-center justify-center text-accent font-bold text-sm group-hover:border-accent transition-colors bg-accent/10">
-            SGA
+            Interview Prep AI
           </div>
           <div className="flex flex-col">
             <span className="font-display font-semibold tracking-tight text-sm text-text-primary">
-              Skill Gap Analyzer
+              Interview Prep AI
             </span>
             <span className="text-[2xs] text-text-muted font-mono tracking-wider">
               New Report
             </span>
           </div>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>
+        <Button variant="outline" size="sm" onClick={() => navigate('/dashboard')}>
           Back to dashboard
         </Button>
       </nav>
@@ -184,15 +185,18 @@ function InterviewPage() {
               Resume (PDF)
             </label>
             <div
-              ref={dropRef}
               onDragOver={(e) => {
                 e.preventDefault()
-                dropRef.current.classList.add('drag-over')
+                e.currentTarget.classList.add('drag-over')
               }}
-              onDragLeave={() => {
-                dropRef.current.classList.remove('drag-over')
+              onDragLeave={(e) => {
+                e.currentTarget.classList.remove('drag-over')
               }}
-              onDrop={handleDrop}
+              onDrop={(e) => {
+                e.currentTarget.classList.remove('drag-over')
+                handleDrop(e)
+              }}
+              onClick={handleDropAreaClick}
               className={cn(
                 'relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 cursor-pointer',
                 resumeFile ? 'border-accent bg-accent/5' : 'border-hairline bg-bg-card',
@@ -214,6 +218,7 @@ function InterviewPage() {
               </div>
               <input
                 type="file"
+                ref={fileInputRef}
                 accept=".pdf"
                 onChange={handleFileChange}
                 className="sr-only"
@@ -233,7 +238,7 @@ function InterviewPage() {
               onChange={(e) => setSelfDescription(e.target.value)}
               placeholder="e.g. I am a frontend engineer with 3 years of React experience, passionate about accessible design..."
               rows={5}
-              className="input w-full font-body min-h-[120px] resize-y"
+              className="input w-full font-body min-h-[120px] resize-none"
             />
           </div>
 
@@ -248,7 +253,7 @@ function InterviewPage() {
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste the full job description here..."
               rows={8}
-              className="input w-full font-body min-h-[180px] resize-y"
+              className="input w-full font-body min-h-[180px] resize-none"
             />
           </div>
 
@@ -259,6 +264,7 @@ function InterviewPage() {
                 Report generated successfully.
               </span>
               <button
+                type="button"
                 onClick={() => navigate(`/report/${reportId}`)}
                 className="ml-auto text-accent font-medium text-sm hover:underline"
               >
@@ -267,25 +273,28 @@ function InterviewPage() {
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isLoading || !!reportId}
-            className="anim-form btn btn-primary w-full py-4 text-base"
-          >
-            {isLoading ? (
-              <span className="inline-flex items-center space-x-2">
-                <span className="w-5 h-5 hairline border-[var(--bg-base)] border-t-transparent rounded-full animate-spin" />
-                <span>Generating report…</span>
-              </span>
-            ) : reportId ? (
-              <span>Report ready</span>
-            ) : (
-              <span className="inline-flex items-center space-x-2">
-                Generate report
-                <ArrowRight size={14} />
-              </span>
-            )}
-          </button>
+          {/* Sticky Submit Button Container */}
+          <div className="anim-form pt-6 pb-10 sticky bottom-0 z-20 bg-[var(--bg-base)]">
+            <button
+              type="submit"
+              disabled={isLoading || !!reportId}
+              className="btn btn-primary w-full py-4 text-base"
+            >
+              {isLoading ? (
+                <span className="inline-flex items-center space-x-2">
+                  <span className="w-5 h-5 hairline border-[var(--bg-base)] border-t-transparent rounded-full animate-spin" />
+                  <span>Generating report…</span>
+                </span>
+              ) : reportId ? (
+                <span>Report ready</span>
+              ) : (
+                <span className="inline-flex items-center space-x-2">
+                  Generate report
+                  <ArrowRight size={14} />
+                </span>
+              )}
+            </button>
+          </div>
         </form>
       </main>
 
@@ -294,7 +303,7 @@ function InterviewPage() {
         <div className="max-w-7xl mx-auto px-8">
           <div className="steps-section grid md:grid-cols-4 gap-6">
             {steps.map((step) => (
-              <div key={step.num} className="text-center space-y-3">
+              <div key={step.num} className="anim-step text-center space-y-3">
                 <div className="w-10 h-10 mx-auto hairline rounded-xl flex items-center justify-center text-accent font-mono text-sm font-bold bg-accent/10">
                   {step.num}
                 </div>
