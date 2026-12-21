@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { apiClient } from '../services/apiClient'
+import { apiClient, getErrorMessage } from '../services/apiClient'
 import { Button } from '../components/ui/Button'
 import { ChevronDown, ArrowLeft, Download, FileText, AlertCircle, Loader2 } from 'lucide-react'
 
@@ -31,7 +31,7 @@ export default function ReportPage() {
         const data = await apiClient.get(`/interview/report/${interviewId}`)
         setReport(data.interviewReport || data)
       } catch (err) {
-        setError(err.data?.message || err.message || 'Failed to load report.')
+        setError(getErrorMessage(err))
       } finally {
         setLoading(false)
       }
@@ -43,25 +43,9 @@ export default function ReportPage() {
     setDownloading(true)
     setPdfError('')
     try {
-      let res = await fetch(`/api/interview/resume/pdf/${interviewId}`, {
-        method: 'POST',
-        credentials: 'include'
-      })
-      if (!res.ok && res.status === 405) {
-        res = await fetch(`/api/interview/resume/pdf/${interviewId}`, {
-          method: 'GET',
-          credentials: 'include'
-        })
-      }
-      if (!res.ok) {
-        let msg = `Download failed (${res.status})`
-        try {
-          const t = await res.text()
-          if (t) msg = t.slice(0, 200)
-        } catch {}
-        throw new Error(msg)
-      }
+      const res = await apiClient.postBlob(`/interview/resume/pdf/${interviewId}`)
       const blob = await res.blob()
+      if (!blob || blob.size === 0) throw new Error('The file was empty.')
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -71,7 +55,7 @@ export default function ReportPage() {
       a.remove()
       URL.revokeObjectURL(url)
     } catch (err) {
-      setPdfError(err.message || 'Failed to download the resume PDF.')
+      setPdfError(getErrorMessage(err))
     } finally {
       setDownloading(false)
     }
@@ -108,7 +92,7 @@ export default function ReportPage() {
             <AlertCircle size={24} />
           </div>
           <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">Report not found</h2>
-          <p className="text-sm text-[var(--text-secondary)]" role="alert">
+          <p className="text-sm text-[var(--text-secondary)] break-words" role="alert">
             {error || 'The requested interview report could not be found.'}
           </p>
           <div className="pt-2">
@@ -126,6 +110,34 @@ export default function ReportPage() {
   const behavioralQuestions = report.behavioralQuestions || []
   const preparationPlan = report.preparationPlan || report.roadmap || []
   const skillGaps = report.skillGaps || []
+
+  const isEmpty = matchScore === null && technicalQuestions.length === 0 && behavioralQuestions.length === 0 && skillGaps.length === 0 && preparationPlan.length === 0
+
+  if (isEmpty) {
+    return (
+      <div className="max-w-3xl mx-auto px-6 py-10 md:py-14">
+        <div className="card p-8 sm:p-10 text-center space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[var(--bg-elevated)] border border-[var(--hairline)] flex items-center justify-center text-[var(--text-muted)]">
+            <FileText size={24} />
+          </div>
+          <h1 className="text-2xl md:text-3xl font-display font-bold text-[var(--text-primary)]">
+            This report came back empty
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto break-words">
+            The AI service didn't return any content for it.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Button variant="primary" onClick={() => navigate('/interview')}>
+              Create a new report
+            </Button>
+            <Button variant="secondary" onClick={() => navigate('/reports')}>
+              Back to reports
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   const getSeverityColor = (severity) => {
     const s = String(severity || '').toLowerCase()
@@ -208,7 +220,7 @@ export default function ReportPage() {
                 <span>{downloading ? 'Preparing PDF…' : 'Download resume PDF'}</span>
               </Button>
               {pdfError && (
-                <div className="mt-3 text-xs text-[var(--danger)] bg-[var(--danger-dim)] p-2.5 rounded-lg border border-[var(--danger)]" role="alert">
+                <div className="mt-3 text-xs text-[var(--danger)] bg-[var(--danger-dim)] p-2.5 rounded-lg border border-[var(--danger)] break-words" role="alert">
                   {pdfError}
                 </div>
               )}

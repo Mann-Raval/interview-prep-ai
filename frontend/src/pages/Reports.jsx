@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { apiClient } from '../services/apiClient'
+import { apiClient, getErrorMessage } from '../services/apiClient'
 import { Button } from '../components/ui/Button'
 
 export default function ReportsPage() {
@@ -15,7 +15,7 @@ export default function ReportsPage() {
         const data = await apiClient.get('/interview/')
         setReports(data.interviewReports || [])
       } catch (err) {
-        setError(err.message)
+        setError(getErrorMessage(err))
       } finally {
         setLoading(false)
       }

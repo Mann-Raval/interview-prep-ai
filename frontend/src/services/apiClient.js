@@ -1,6 +1,55 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 const API_PREFIX = '/api';
 
+const BUSY_MESSAGE = 'The AI service is busy right now. Please try again in a minute.';
+const NETWORK_MESSAGE = "Can't reach the server.";
+
+/**
+ * Turn any thrown API/network error into a safe, human-readable message.
+ * Never renders raw HTML, status codes or internal error classes.
+ */
+export function getErrorMessage(err) {
+  if (!err) return NETWORK_MESSAGE;
+
+  const status = err.status ?? err.response?.status ?? err.code;
+
+  // Network failure: fetch throws TypeError with message 'Failed to fetch'
+  if (err.name === 'TypeError' || err.name === 'NetworkError' || err instanceof TypeError) {
+    return NETWORK_MESSAGE;
+  }
+
+  if (typeof status === 'number') {
+    if (status === 429 || status === 503 || status >= 500) return BUSY_MESSAGE;
+    if (status === 401) return 'Your session has expired. Please log in again.';
+    if (status === 403) return "You don't have permission to do that.";
+    if (status === 404) return "We couldn't find that report.";
+  }
+
+  const raw = typeof err === 'string' ? err : err.data?.message ?? err.message ?? err.detail;
+
+  if (typeof raw !== 'string' || raw.length === 0) return NETWORK_MESSAGE;
+
+  // Strip HTML, script fragments, stack traces and template internals
+  let message = raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/<\/?([a-zA-Z][^>]*)>/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Never allow markup / API internals to reach the screen
+  if (/<[^>]+>/i.test(message) || /ApiError/i.test(message) || /\bhtml/i.test(message)) {
+    return NETWORK_MESSAGE;
+  }
+  if (message.startsWith('at ') || message.includes('at Object')) {
+    return NETWORK_MESSAGE;
+  }
+
+  return message;
+}
+
 async function handleResponse(response) {
   const contentType = response.headers.get("content-type");
   let data = null;
@@ -51,6 +100,26 @@ export const apiClient = {
       body: JSON.stringify(body),
     });
     return handleResponse(response);
+  },
+
+  async postBlob(endpoint, options = {}) {
+    const response = await fetch(`${API_BASE_URL}${API_PREFIX}${endpoint}`, {
+      method: options.method || "POST",
+      credentials: "include",
+      headers: options.headers,
+      body: options.body,
+    });
+    if (!response.ok) {
+      let msg = `HTTP error! status: ${response.status}`;
+      try {
+        const text = await response.text();
+        if (text) msg = text;
+      } catch {}
+      const error = new Error(msg);
+      error.status = response.status;
+      throw error;
+    }
+    return response;
   },
 
   async get(endpoint) {

@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { apiClient } from '../services/apiClient'
+import { apiClient, getErrorMessage } from '../services/apiClient'
 import { Button } from '../components/ui/Button'
 import { Input, Textarea } from '../components/ui/Input'
 import { HangingResume } from '../components/ui/HangingResume'
@@ -84,7 +84,7 @@ function InterviewPage() {
       const data = await apiClient.postWithForm('/interview/', formData)
       setReport(data.interviewReport || data.report || {})
     } catch (err) {
-      setError(err.data?.message || 'Failed to generate report. Please try again.')
+      setError(getErrorMessage(err))
     } finally {
       setIsLoading(false)
     }
@@ -100,7 +100,7 @@ function InterviewPage() {
       </header>
 
       {error && (
-        <div role="alert" className="mb-6 bg-[var(--danger-dim)] border border-[var(--danger)] text-[var(--danger)] text-sm py-3 px-4 font-medium rounded-lg">
+        <div role="alert" className="mb-6 bg-[var(--danger-dim)] border border-[var(--danger)] text-[var(--danger)] text-sm py-3 px-4 font-medium rounded-lg break-words">
           {error}
         </div>
       )}
@@ -162,7 +162,6 @@ function InterviewPage() {
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Paste the full job description here..."
             rows={10}
-            className="min-h-[12rem]"
             required
             error={Boolean(error)}
           />

@@ -2,6 +2,7 @@ import React, { Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { Button } from '../components/ui/Button'
+import { useAuth } from '../hooks/useAuth'
 
 const HangingResume = React.lazy(() => import('../components/ui/HangingResume').then(m => ({ default: m.HangingResume })))
 
@@ -30,6 +31,7 @@ function Step({ number, title, desc }) {
 
 export default function LandingPage() {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
@@ -42,8 +44,17 @@ export default function LandingPage() {
             Upload a PDF resume, add a job description and self-description, get a match score, technical and behavioral questions, skill gaps, a day-by-day preparation plan, and a resume PDF.
           </p>
           <div className="flex gap-4">
-            <Button onClick={() => navigate('/register')} variant="primary" size="lg">Create account</Button>
-            <Button onClick={() => navigate('/login')} variant="secondary" size="lg">Log in</Button>
+            {isAuthenticated ? (
+              <>
+                <Button onClick={() => navigate('/dashboard')} variant="primary" size="lg">Go to dashboard</Button>
+                <Button onClick={() => navigate('/interview')} variant="secondary" size="lg">New report</Button>
+              </>
+            ) : (
+              <>
+                <Button onClick={() => navigate('/register')} variant="primary" size="lg">Create account</Button>
+                <Button onClick={() => navigate('/login')} variant="secondary" size="lg">Log in</Button>
+              </>
+            )}
           </div>
         </div>
 

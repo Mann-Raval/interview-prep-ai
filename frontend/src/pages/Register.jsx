@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { getErrorMessage } from '../services/apiClient'
 import { Eye, EyeOff } from 'lucide-react'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
@@ -23,7 +24,7 @@ function RegisterPage() {
       await register(username, email, password)
       navigate('/profile', { replace: true })
     } catch (err) {
-      setError(err.data?.message || 'Registration failed. Please try again.')
+      setError(getErrorMessage(err))
     } finally {
       setIsLoading(false)
     }

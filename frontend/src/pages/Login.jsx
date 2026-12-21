@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { getErrorMessage } from '../services/apiClient'
 import { Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
@@ -22,7 +23,7 @@ function LoginPage() {
       await login(email, password)
       navigate('/profile', { replace: true })
     } catch (err) {
-      setError(err.data?.message || 'Login failed. Please check your credentials.')
+      setError(getErrorMessage(err))
     } finally {
       setIsLoading(false)
     }

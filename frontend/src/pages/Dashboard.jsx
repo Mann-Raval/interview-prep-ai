@@ -31,8 +31,9 @@ export default function DashboardPage() {
     loadReports()
   }, [])
 
-  const avgScore = reports.length > 0
-    ? Math.round(reports.reduce((a, b) => a + (b.matchScore || 0), 0) / reports.length)
+  const scoredReports = reports.filter((r) => typeof r.matchScore === 'number' && r.matchScore > 0)
+  const avgScore = scoredReports.length > 0
+    ? Math.round(scoredReports.reduce((a, b) => a + b.matchScore, 0) / scoredReports.length)
     : '—'
 
   return (
@@ -62,7 +63,7 @@ export default function DashboardPage() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <h2 className="text-xl font-display font-bold mb-4">Skills gaps</h2>
+          <h2 className="text-xl font-display font-bold mb-4">Skill gaps</h2>
           {latestReport && latestReport.skillGaps?.length > 0 ? (
             <div className="card p-6 flex flex-wrap gap-2">
               {latestReport.skillGaps.map((sg, i) => (
