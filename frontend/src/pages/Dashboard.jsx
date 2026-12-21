@@ -1,51 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient } from '../services/apiClient'
-import {
-  ArrowRight,
-  Monitor,
-  BarChart3,
-  FileText,
-  Clock,
-  Zap,
-  ChevronRight,
-} from 'lucide-react'
-import gsap from 'gsap'
 import { Button } from '../components/ui/Button'
-import { Header } from '../components/Header'
-import { ScrollReveal } from '../components/ui/ScrollReveal'
-import { SectionHeader } from '../components/ui/SectionHeader'
-import { TiltCard } from '../components/ui/TiltCard'
-import { SkillMatrix } from '../components/ui/SkillMatrix'
-import { Card } from '../components/ui/Card'
-import { Input } from '../components/ui/Input'
 
-function DashboardPage() {
-  const { user, logout } = useAuth()
+export default function DashboardPage() {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [reports, setReports] = useState([])
+  const [latestReport, setLatestReport] = useState(null)
   const [loading, setLoading] = useState(true)
-  const containerRef = useRef(null)
-
-  const allSkills = [
-    { skill: 'React', severity: 'low' },
-    { skill: 'Node.js', severity: 'medium' },
-    { skill: 'Python', severity: 'low' },
-    { skill: 'System Design', severity: 'high' },
-    { skill: 'GraphQL', severity: 'medium' },
-    { skill: 'PostgreSQL', severity: 'low' },
-    { skill: 'Redis', severity: 'medium' },
-    { skill: 'Docker', severity: 'medium' },
-    { skill: 'Kubernetes', severity: 'high' },
-    { skill: 'TypeScript', severity: 'low' },
-  ]
 
   useEffect(() => {
     const loadReports = async () => {
       try {
         const data = await apiClient.get('/interview/')
-        setReports(data.interviewReports || [])
+        const allReports = data.interviewReports || []
+        setReports(allReports)
+        if (allReports.length > 0) {
+          const newest = [...allReports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0]
+          const detailed = await apiClient.get(`/interview/report/${newest._id}`)
+          setLatestReport(detailed)
+        }
       } catch (err) {
         setReports([])
       } finally {
@@ -55,238 +31,72 @@ function DashboardPage() {
     loadReports()
   }, [])
 
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
-    const ctx = gsap.context(() => {
-      gsap.from('.anim-stat', {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: 'power3.out',
-      })
-      gsap.from('.anim-report', {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.08,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.reports-section',
-          start: 'top 85%',
-        },
-      })
-    }, containerRef)
-
-    return () => ctx.revert()
-  }, [reports.length])
-
-  const handleLogout = async () => {
-    try {
-      await logout()
-      navigate('/', { replace: true })
-    } catch (err) {
-      // ignore
-    }
-  }
-
-  const matchScores = reports.map((r) => r.matchScore || 0)
-  const avgScore =
-    matchScores.length > 0
-      ? Math.round(matchScores.reduce((a, b) => a + b, 0) / matchScores.length)
-      : 0
+  const avgScore = reports.length > 0
+    ? Math.round(reports.reduce((a, b) => a + (b.matchScore || 0), 0) / reports.length)
+    : '—'
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] relative overflow-hidden font-sans grid-bg">
-      <Header />
+    <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
+      <div className="flex items-center justify-between mb-10">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-[var(--text-primary)]">Welcome back, {user?.username}</h1>
+          <p className="text-[var(--text-secondary)]">Manage your interview preparation reports.</p>
+        </div>
+        <Button onClick={() => navigate('/interview')} variant="primary">New report</Button>
+      </div>
 
-      <main className="relative z-10 max-w-7xl mx-auto px-8 py-10">
-        {/* Welcome */}
-        <div className="anim-block mb-12 flex items-center justify-between">
-          <div>
-            <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-tight mb-1">
-              Welcome back, {user?.username || 'there'}
-            </h1>
-            <p className="text-text-secondary text-sm font-light">
-              Here's where your interview preparation stands.
-            </p>
-          </div>
-          <Button
-            onClick={() => navigate('/interview')}
-            variant="primary"
-            size="sm"
-          >
-            New report
-            <ArrowRight size={12} />
-          </Button>
+      <div className="grid md:grid-cols-3 gap-6 mb-12">
+        <div className="card p-6">
+          <p className="text-sm text-[var(--text-muted)]">Reports generated</p>
+          <p className="text-3xl font-bold">{reports.length}</p>
+        </div>
+        <div className="card p-6">
+          <p className="text-sm text-[var(--text-muted)]">Average match score</p>
+          <p className="text-3xl font-bold">{avgScore}{typeof avgScore === 'number' ? '%' : ''}</p>
+        </div>
+        <div className="card p-6">
+          <p className="text-sm text-[var(--text-muted)]">Latest report date</p>
+          <p className="text-3xl font-bold">{reports.length > 0 ? new Date(reports[0].createdAt).toLocaleDateString() : '—'}</p>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <h2 className="text-xl font-display font-bold mb-4">Skills gaps</h2>
+          {latestReport && latestReport.skillGaps?.length > 0 ? (
+            <div className="card p-6 flex flex-wrap gap-2">
+              {latestReport.skillGaps.map((sg, i) => (
+                <span key={i} className={`px-3 py-1 rounded-full text-xs font-medium border ${sg.severity === 'High' ? 'bg-[var(--danger-dim)] text-[var(--danger)] border-[var(--danger)]' : sg.severity === 'Medium' ? 'bg-[var(--warning-dim)] text-[var(--warning)] border-[var(--warning)]' : 'bg-[var(--success-dim)] text-[var(--success)] border-[var(--success)]'}`}>
+                  {sg.skill} ({sg.severity})
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="card p-6 text-[var(--text-muted)]">No skill gaps identified yet.</div>
+          )}
         </div>
 
-        {/* Stats */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
-          <TiltCard className="anim-stat" padding="p-5" maxTilt={6}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[2xs] font-mono uppercase tracking-wider text-text-muted">Reports generated</p>
-                <p className="text-2xl font-display font-bold text-text-primary">{reports.length}</p>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
-                <FileText size={18} />
-              </div>
-            </div>
-          </TiltCard>
-
-          <TiltCard className="anim-stat" padding="p-5" maxTilt={6}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[2xs] font-mono uppercase tracking-wider text-text-muted">Average match score</p>
-                <p className="text-2xl font-display font-bold text-text-primary">
-                  {avgScore || '--'}
-                </p>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
-                <BarChart3 size={18} />
-              </div>
-            </div>
-          </TiltCard>
-
-          <TiltCard className="anim-stat" padding="p-5" maxTilt={6}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[2xs] font-mono uppercase tracking-wider text-text-muted">Skills tracked</p>
-                <p className="text-2xl font-display font-bold text-text-primary">{allSkills.length}</p>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
-                <Monitor size={18} />
-              </div>
-            </div>
-          </TiltCard>
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Left: Skill Matrix Breakdown */}
-          <div className="lg:col-span-2">
-            <Card className="mb-8">
-              <div className="p-6">
-                <SectionHeader
-                  title="Competency Matrix"
-                  description="A comprehensive view of your active skills, proficiencies, and targeted gaps."
-                />
-                <div className="mt-4">
-                  <SkillMatrix skills={allSkills} />
+        <div>
+          <h2 className="text-xl font-display font-bold mb-4">Recent reports</h2>
+          <div className="space-y-4">
+            {reports.slice(0, 5).map((r) => (
+              <div key={r._id} className="card p-4 flex justify-between items-center">
+                <div>
+                  <p className="font-medium text-[var(--text-primary)]">{r.title || 'Untitled'}</p>
+                  <p className="text-sm text-[var(--text-muted)]">{new Date(r.createdAt).toLocaleDateString()}</p>
                 </div>
+                <Link to={`/report/${r._id}`} className="btn btn-ghost text-sm">View</Link>
               </div>
-            </Card>
-          </div>
-
-          {/* Right: Recent activity */}
-          <div className="lg:col-span-1">
-            <Card>
-              <div className="p-6">
-                <SectionHeader title="Recent activity" description="Your latest interview reports." />
-                <div className="reports-section space-y-4">
-                  {loading ? (
-                    <div className="h-32 flex items-center justify-center text-text-muted text-sm">
-                      Loading reports…
-                    </div>
-                  ) : reports.length === 0 ? (
-                    <div className="h-32 flex flex-col items-center justify-center text-text-muted text-sm space-y-3">
-                      <BarChart3 size={24} className="mb-2 opacity-30" />
-                      <span>No reports yet</span>
-                      <p className="text-[2xs] text-text-muted max-w-xs text-center">
-                        Generate your first interview report to see it here.
-                      </p>
-                    </div>
-                  ) : (
-                    reports.slice(0, 5).map((report) => (
-                      <Link
-                        key={report._id}
-                        to={`/report/${report._id}`}
-                        className="anim-report group flex items-center space-x-3 p-3 rounded-lg hairline border-hairline hover:border-accent/50 hover:bg-bg-card transition-colors"
-                      >
-                        <div className="w-8 h-8 rounded bg-accent/10 flex items-center justify-center text-accent shrink-0">
-                          <Clock size={14} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-text-primary truncate group-hover:text-accent transition-colors">
-                            {report.title || 'Untitled Report'}
-                          </p>
-                          <p className="text-[2xs] text-text-muted truncate">
-                            {new Date(report.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-accent">
-                          {report.matchScore ?? '--'}%
-                        </span>
-                      </Link>
-                    ))
-                  )}
-                </div>
-                {reports.length > 5 && (
-                  <div className="mt-4 flex justify-center">
-                    <Button variant="ghost" size="sm" className="w-full">
-                      View all reports
-                      <ChevronRight size={12} />
-                    </Button>
-                  </div>
-                )}
+            ))}
+            {reports.length === 0 && (
+              <div className="card p-6 text-center">
+                <p className="text-[var(--text-muted)] mb-4">No reports yet.</p>
+                <Button onClick={() => navigate('/interview')} variant="primary" size="sm">Create your first report</Button>
               </div>
-            </Card>
+            )}
           </div>
         </div>
-
-        {/* Quick actions */}
-        <section className="mt-16">
-          <SectionHeader title="Quick actions" description="Jump straight into preparing for your next interview." />
-          <div className="grid md:grid-cols-3 gap-6">
-            <TiltCard padding="p-6" maxTilt={6}>
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent mb-4">
-                <Zap size={20} />
-              </div>
-              <h3 className="font-display text-lg font-semibold tracking-tight mb-2">New interview report</h3>
-              <p className="text-text-secondary text-sm font-light mb-6">
-                Upload your resume and get a full analysis.
-              </p>
-              <Button onClick={() => navigate('/interview')} variant="primary" className="w-full text-sm">
-                Start report
-              </Button>
-            </TiltCard>
-
-            <TiltCard padding="p-6" maxTilt={6}>
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent mb-4">
-                <BarChart3 size={20} />
-              </div>
-              <h3 className="font-display text-lg font-semibold tracking-tight mb-2">View all reports</h3>
-              <p className="text-text-secondary text-sm font-light mb-6">
-                Revisit past match scores and prep plans.
-              </p>
-              <Button
-                onClick={() => navigate('/reports')}
-                variant="outline"
-                className="w-full text-sm"
-              >
-                Browse reports
-              </Button>
-            </TiltCard>
-
-            <TiltCard padding="p-6" maxTilt={6}>
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent mb-4">
-                <Monitor size={20} />
-              </div>
-              <h3 className="font-display text-lg font-semibold tracking-tight mb-2">Your profile</h3>
-              <p className="text-text-secondary text-sm font-light mb-6">
-                Manage your account and session details.
-              </p>
-              <Button onClick={() => navigate('/profile')} variant="outline" className="w-full text-sm">
-                Open profile
-              </Button>
-            </TiltCard>
-          </div>
-        </section>
-      </main>
+      </div>
     </div>
   )
 }
-
-export default DashboardPage

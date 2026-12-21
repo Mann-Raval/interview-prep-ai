@@ -1,169 +1,130 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
-import gsap from 'gsap';
-import { Header } from '../components/Header';
+import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+import { Eye, EyeOff } from 'lucide-react'
+import { Input } from '../components/ui/Input'
+import { Button } from '../components/ui/Button'
 
 function RegisterPage() {
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const { register } = useAuth();
-  const navigate = useNavigate();
-  const cardRef = useRef(null);
-  const formRef = useRef(null);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from(cardRef.current, {
-        y: 30,
-        opacity: 0,
-        duration: 0.9,
-        ease: 'power3.out',
-      });
-
-      gsap.from(formRef.current?.children, {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: 'power3.out',
-        delay: 0.3,
-      });
-    }, cardRef);
-
-    return () => ctx.revert();
-  }, []);
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const { register } = useAuth()
+  const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setIsLoading(true);
+    e.preventDefault()
+    setError('')
+    setIsLoading(true)
     try {
-      await register(username, email, password);
-      navigate('/profile', { replace: true });
+      await register(username, email, password)
+      navigate('/profile', { replace: true })
     } catch (err) {
-      setError(err.data?.message || 'Registration failed. Please try again.');
+      setError(err.data?.message || 'Registration failed. Please try again.')
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-base)] text-[var(--text-primary)] p-6 relative overflow-hidden font-sans grid-bg">
-      <Header />
-
-      <div ref={cardRef} className="w-full max-w-md card p-10 relative z-10">
-        <div ref={formRef} className="space-y-6">
-          <div>
-            <h2 className="text-3xl md:text-4xl font-medium tracking-tight mb-2">Create account</h2>
-            <p className="text-[var(--text-secondary)] text-sm font-light">
-              Register to begin managing your professional profile.
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
+    <div className="min-h-screen flex items-center justify-center bg-bg-base text-text-primary p-4 sm:p-6">
+      <div className="reveal w-full max-w-md">
+        <div className="card p-6 sm:p-10">
+          <div className="space-y-6">
             <div>
-              <label htmlFor="username" className="block text-[2xs] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                Username
-              </label>
-              <input
-                type="text"
+              <h1 className="text-2xl md:text-3xl font-medium tracking-tight">Create account</h1>
+              <p className="text-sm text-text-secondary mt-1">
+                Register to begin managing your professional profile.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <Input
                 id="username"
+                label="Username"
+                type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                required
-                className={`input ${error ? 'input-error' : ''}`}
                 placeholder="Your username"
+                required
                 autoComplete="username"
+                error={Boolean(error)}
               />
-            </div>
 
-            <div>
-              <label htmlFor="email" className="block text-[2xs] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                Email Address
-              </label>
-              <input
-                type="email"
+              <Input
                 id="email"
+                label="Email"
+                type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
-                className={`input ${error ? 'input-error' : ''}`}
                 placeholder="you@example.com"
+                required
                 autoComplete="email"
+                error={Boolean(error)}
               />
-            </div>
 
-            <div>
-              <label htmlFor="password" className="block text-[2xs] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  id="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength="6"
-                  className={`input pr-12 ${error ? 'input-error' : ''}`}
-                  placeholder="At least 6 characters"
-                  autoComplete="new-password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+              <div className="space-y-2">
+                <label htmlFor="password" className="block text-sm font-medium text-text-secondary">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    placeholder="At least 6 characters"
+                    autoComplete="new-password"
+                    aria-invalid={error || undefined}
+                    className={`input pr-12 ${error ? 'input-error' : ''}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-text-muted hover:text-text-primary"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="bg-[var(--danger-dim)] border border-[var(--danger)] text-[var(--danger)] text-sm py-3 px-4 font-medium rounded-lg"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <div className="bg-[var(--danger-dim)] hairline border-[var(--danger)] text-[var(--danger)] text-xs py-3 px-4 font-medium animate-fade-in">
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="btn btn-primary w-full"
-            >
-              {isLoading ? (
-                <span className="inline-flex items-center space-x-2">
-                  <span className="w-4 h-4 hairline border-[var(--bg-base)] border-t-transparent rounded-full animate-spin" />
-                  <span>Creating account...</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center space-x-2">
-                  <span>Create account</span>
-                  <ArrowRight size={12} />
-                </span>
+                  {error}
+                </div>
               )}
-            </button>
-          </form>
 
-          <div className="pt-4 text-center text-sm text-[var(--text-secondary)]">
-            Already have an account?{' '}
-            <Link to="/login" className="font-medium text-[var(--accent)] hover:underline ml-1">
-              Log in
-            </Link>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={isLoading}
+                className="w-full"
+              >
+                {isLoading ? 'Creating account...' : 'Create account'}
+              </Button>
+            </form>
+
+            <div className="pt-2 text-center text-sm text-text-secondary">
+              Already have an account?{' '}
+              <Link to="/login" className="font-medium text-[var(--accent)] hover:underline">
+                Log in
+              </Link>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }
 
-export default RegisterPage;
+export default RegisterPage

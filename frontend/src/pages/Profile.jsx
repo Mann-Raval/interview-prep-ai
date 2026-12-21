@@ -1,44 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { User, Mail, ShieldCheck, ArrowLeft, ChevronRight } from 'lucide-react'
-import gsap from 'gsap'
-import { Header } from '../components/Header'
-import { Footer } from '../components/Footer'
+import { User, Mail, ShieldCheck, ArrowLeft, LogOut } from 'lucide-react'
 import { Button } from '../components/ui/Button'
-import { TiltCard } from '../components/ui/TiltCard'
-import { Card } from '../components/ui/Card'
 
 function ProfilePage() {
-  const { user, isLoading: authLoading } = useAuth()
+  const { user, isLoading: authLoading, logout } = useAuth()
   const [error, setError] = useState('')
   const navigate = useNavigate()
-  const cardRef = useRef(null)
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion || !user) return
-
-    const ctx = gsap.context(() => {
-      gsap.from(cardRef.current, {
-        y: 30,
-        opacity: 0,
-        duration: 0.9,
-        ease: 'power3.out',
-      })
-
-      gsap.from('.anim-profile-item', {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: 'power3.out',
-        delay: 0.3,
-      })
-    }, cardRef)
-
-    return () => ctx.revert()
-  }, [user])
 
   const handleLogout = async () => {
     try {
@@ -51,84 +20,79 @@ function ProfilePage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-base)] text-[var(--text-primary)] grid-bg">
-        <div className="w-10 h-10 hairline border-[var(--accent)] border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-sm font-mono text-[var(--text-muted)]">Loading profile…</p>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <div className="w-8 h-8 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
+        <p className="text-sm text-text-muted">Loading profile…</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)] relative overflow-hidden font-sans grid-bg">
-      <Header />
+    <div className="max-w-3xl mx-auto px-6 py-10 md:py-14">
+      <div className="card p-6 sm:p-8">
+        <div className="flex items-center gap-4 pb-6 border-b border-[var(--hairline)]">
+          <div className="w-14 h-14 rounded-full hairline bg-[var(--accent-dim)] text-[var(--accent)] flex items-center justify-center font-bold text-xl shrink-0">
+            {user.username ? user.username.charAt(0).toUpperCase() : 'U'}
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-display font-semibold tracking-tight text-text-primary">
+              Account profile
+            </h1>
+            <p className="text-sm text-text-muted truncate">
+              Signed in as {user.username || 'user'}
+            </p>
+          </div>
+        </div>
 
-      <div ref={cardRef} className="flex-1 w-full max-w-2xl card p-8 relative z-10 my-auto">
-        <div className="flex items-center justify-between mb-10 pb-8 hairline border-b">
-          <div className="flex items-center space-x-4">
-            <div className="w-14 h-14 rounded-full hairline flex items-center justify-center text-accent font-bold text-xl bg-accent/10 border-accent/20 animate-float">
-              {user.username ? user.username.charAt(0).toUpperCase() : 'U'}
+        <div className="divide-y divide-[var(--hairline)]">
+          <div className="flex items-center gap-4 py-4">
+            <User size={18} className="text-[var(--accent)] shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-text-muted">Username</p>
+              <p className="text-base font-medium text-text-primary truncate">
+                {user.username || '—'}
+              </p>
             </div>
-            <div>
-              <h2 className="font-display text-2xl font-semibold tracking-tight mb-1">
-                Account Profile
-              </h2>
-              <p className="text-[2xs] text-[var(--text-muted)] font-mono tracking-wider">
-                Authenticated Session · {user.username}
+          </div>
+
+          <div className="flex items-center gap-4 py-4">
+            <Mail size={18} className="text-[var(--accent)] shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-text-muted">Email address</p>
+              <p className="text-base font-medium text-text-primary truncate break-all">
+                {user.email || '—'}
               </p>
             </div>
           </div>
         </div>
-
-        {error && (
-          <div className="mb-8 bg-[var(--danger-dim)] hairline border-[var(--danger)] text-[var(--danger)] text-sm py-3 px-4 rounded-lg font-medium animate-fade-in">
-            {error}
-          </div>
-        )}
-
-        <div className="space-y-4">
-          <div className="anim-profile-item TiltCard-styled p-5 hairline flex items-center justify-between group">
-            <div className="flex items-center space-x-4">
-              <User size={18} className="text-[var(--accent)] shrink-0" />
-              <div>
-                <p className="text-[2xs] font-mono uppercase tracking-wider text-[var(--text-muted)]">Username</p>
-                <p className="text-base font-medium text-[var(--text-primary)]">{user.username}</p>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-[var(--text-muted)] group-hover:text-accent transition-colors" />
-          </div>
-
-          <div className="anim-profile-item TiltCard-styled p-5 hairline flex items-center justify-between group">
-            <div className="flex items-center space-x-4">
-              <Mail size={18} className="text-[var(--accent)] shrink-0" />
-              <div>
-                <p className="text-[2xs] font-mono uppercase tracking-wider text-[var(--text-muted)]">Email Address</p>
-                <p className="text-base font-medium text-[var(--text-primary)]">{user.email}</p>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-[var(--text-muted)] group-hover:text-accent transition-colors" />
-          </div>
-
-          <div className="anim-profile-item p-5 hairline bg-[var(--bg-elevated)] flex items-center space-x-3 rounded-xl animate-pulse-glow">
-            <ShieldCheck size={18} className="text-[var(--accent)] shrink-0" />
-            <span className="text-sm text-[var(--text-secondary)] font-light">
-              Session secured via HTTP-only encrypted cookies
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-10 pt-8 hairline border-t flex justify-between items-center text-[2xs] text-[var(--text-muted)] font-mono tracking-wider">
-          <button
-            onClick={() => navigate('/')}
-            className="btn btn-ghost text-xs"
-          >
-            <ArrowLeft size={12} />
-            <span>Back to Home</span>
-          </button>
-          <span className="font-medium text-text-primary">{user.id || user._id || 'Verified'}</span>
-        </div>
       </div>
 
-      <Footer />
+      <div className="card p-5 mt-6 flex items-center gap-3">
+        <ShieldCheck size={18} className="text-[var(--accent)] shrink-0" />
+        <span className="text-sm text-text-secondary">
+          Your session is secured with an HTTP-only cookie.
+        </span>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mt-4 bg-[var(--danger-dim)] border border-[var(--danger)] text-[var(--danger)] text-sm py-3 px-4 font-medium rounded-lg"
+        >
+          {error}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-3 mt-6">
+        <Button variant="secondary" onClick={() => navigate('/')}>
+          <ArrowLeft size={16} />
+          <span>Back to home</span>
+        </Button>
+        <Button variant="danger" onClick={handleLogout}>
+          <LogOut size={16} />
+          <span>Log out</span>
+        </Button>
+      </div>
     </div>
   )
 }

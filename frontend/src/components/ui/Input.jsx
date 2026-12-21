@@ -10,15 +10,17 @@ export function Input({
   placeholder,
   required = false,
   error = false,
+  helper,
   ...props
 }) {
+  const errorId = error ? `${id}-error` : undefined
+  const helperId = helper && !error ? `${id}-helper` : undefined
+  const describedBy = [helperId, errorId].filter(Boolean).join(' ') || undefined
+
   return (
     <div className="space-y-2">
       {label && (
-        <label
-          htmlFor={id}
-          className="block text-[2xs] font-mono uppercase tracking-wider text-text-muted"
-        >
+        <label htmlFor={id} className="block text-sm font-medium text-[var(--text-secondary)]">
           {label}
         </label>
       )}
@@ -29,13 +31,20 @@ export function Input({
         onChange={onChange}
         required={required}
         placeholder={placeholder}
+        aria-invalid={error || undefined}
+        aria-describedby={describedBy}
         className={cn(
-          'input w-full font-body text-text-primary',
+          'input',
           error && 'input-error',
-          props.className,
         )}
         {...props}
       />
+      {helper && !error && (
+        <p id={helperId} className="text-sm text-[var(--text-muted)]">{helper}</p>
+      )}
+      {error && (
+        <p id={errorId} className="text-sm text-[var(--danger)]">{error}</p>
+      )}
     </div>
   )
 }
@@ -48,16 +57,18 @@ export function Textarea({
   placeholder,
   required = false,
   error = false,
+  helper,
   rows = 6,
   ...props
 }) {
+  const errorId = error ? `${id}-error` : undefined
+  const helperId = helper && !error ? `${id}-helper` : undefined
+  const describedBy = [helperId, errorId].filter(Boolean).join(' ') || undefined
+
   return (
     <div className="space-y-2">
       {label && (
-        <label
-          htmlFor={id}
-          className="block text-[2xs] font-mono uppercase tracking-wider text-text-muted"
-        >
+        <label htmlFor={id} className="block text-sm font-medium text-[var(--text-secondary)]">
           {label}
         </label>
       )}
@@ -68,13 +79,20 @@ export function Textarea({
         required={required}
         placeholder={placeholder}
         rows={rows}
+        aria-invalid={error || undefined}
+        aria-describedby={describedBy}
         className={cn(
-          'input w-full font-body text-text-primary resize-none',
+          'input',
           error && 'input-error',
-          props.className,
         )}
         {...props}
       />
+      {helper && !error && (
+        <p id={helperId} className="text-sm text-[var(--text-muted)]">{helper}</p>
+      )}
+      {error && (
+        <p id={errorId} className="text-sm text-[var(--danger)]">{error}</p>
+      )}
     </div>
   )
 }

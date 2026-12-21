@@ -1,444 +1,400 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient } from '../services/apiClient'
-import { Download, ChevronDown, Code, Users, Calendar, Sparkles } from 'lucide-react'
-import gsap from 'gsap'
+import { Button } from '../components/ui/Button'
+import { ChevronDown, ArrowLeft, Download, FileText, AlertCircle, Loader2 } from 'lucide-react'
 
-function ReportPage() {
+export default function ReportPage() {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const { interviewId } = useParams()
+
   const [report, setReport] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [activeTab, setActiveTab] = useState('technical') // 'technical' | 'behavioral' | 'roadmap'
-  const [expandedCards, setExpandedCards] = useState({})
-  const containerRef = useRef(null)
+
+  const [downloading, setDownloading] = useState(false)
+  const [pdfError, setPdfError] = useState('')
+
+  const [expandedTech, setExpandedTech] = useState({})
+  const [expandedBehavioral, setExpandedBehavioral] = useState({})
+  const [expandedPlan, setExpandedPlan] = useState({})
 
   useEffect(() => {
     if (!isAuthenticated) {
       navigate('/login', { replace: true })
       return
     }
+    const loadReport = async () => {
+      try {
+        const data = await apiClient.get(`/interview/report/${interviewId}`)
+        setReport(data.interviewReport || data)
+      } catch (err) {
+        setError(err.data?.message || err.message || 'Failed to load report.')
+      } finally {
+        setLoading(false)
+      }
+    }
     loadReport()
   }, [isAuthenticated, navigate, interviewId])
 
-  const loadReport = async () => {
+  const downloadPdf = async () => {
+    setDownloading(true)
+    setPdfError('')
     try {
-      const data = await apiClient.get(`/interview/report/${interviewId}`)
-      setReport(data.interviewReport)
-    } catch (err) {
-      setError(err.data?.message || 'Failed to load report.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
-    const ctx = gsap.context(() => {
-      gsap.from('.anim-content', {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
+      let res = await fetch(`/api/interview/resume/pdf/${interviewId}`, {
+        method: 'POST',
+        credentials: 'include'
       })
-    }, containerRef)
-
-    return () => ctx.revert()
-  }, [activeTab, report])
-
-  const toggleCard = (index) => {
-    setExpandedCards((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }))
+      if (!res.ok && res.status === 405) {
+        res = await fetch(`/api/interview/resume/pdf/${interviewId}`, {
+          method: 'GET',
+          credentials: 'include'
+        })
+      }
+      if (!res.ok) {
+        let msg = `Download failed (${res.status})`
+        try {
+          const t = await res.text()
+          if (t) msg = t.slice(0, 200)
+        } catch {}
+        throw new Error(msg)
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `resume-${interviewId}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setPdfError(err.message || 'Failed to download the resume PDF.')
+    } finally {
+      setDownloading(false)
+    }
   }
 
-  const severityColor = (severity) => {
-    switch (severity) {
-      case 'high': return 'text-danger bg-danger/10 border-danger/20'
-      case 'medium': return 'text-accent bg-accent/10 border-accent/20'
-      case 'low': return 'text-text-secondary bg-text-muted/10 border-text-muted/20'
-      default: return 'text-text-secondary bg-text-muted/10 border-text-muted/20'
-    }
+  const toggleTech = (i) => {
+    setExpandedTech((prev) => ({ ...prev, [i]: !prev[i] }))
+  }
+
+  const toggleBehavioral = (i) => {
+    setExpandedBehavioral((prev) => ({ ...prev, [i]: !prev[i] }))
+  }
+
+  const togglePlan = (i) => {
+    setExpandedPlan((prev) => ({ ...prev, [i]: !prev[i] }))
   }
 
   if (loading) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[var(--bg-base)] text-[var(--text-primary)]">
-        <div className="w-10 h-10 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-sm font-mono text-text-muted">Loading report...</p>
-      </div>
-    )
-  }
-
-  if (!report) {
-    return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[var(--bg-base)] text-[var(--text-primary)] p-8">
-        <div className="bg-[var(--bg-card)] border border-[var(--hairline)] rounded-xl p-8 text-center max-w-md w-full">
-          <h2 className="text-xl font-semibold mb-2">{error || 'Report not found'}</h2>
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="mt-4 px-4 py-2 bg-[var(--accent)] text-[var(--bg-base)] rounded-lg font-medium text-sm"
-          >
-            Back to dashboard
-          </button>
+      <div className="flex items-center justify-center py-20 min-h-[60vh]">
+        <div className="flex flex-col items-center space-y-3">
+          <Loader2 className="w-8 h-8 text-[var(--accent)] animate-spin" />
+          <p className="text-sm text-[var(--text-muted)]">Loading report…</p>
         </div>
       </div>
     )
   }
 
-  const matchScore = report.matchScore ?? 82
+  if (error || !report) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-20 flex justify-center">
+        <div className="card p-8 max-w-md w-full text-center space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[var(--danger-dim)] flex items-center justify-center text-[var(--danger)]">
+            <AlertCircle size={24} />
+          </div>
+          <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">Report not found</h2>
+          <p className="text-sm text-[var(--text-secondary)]" role="alert">
+            {error || 'The requested interview report could not be found.'}
+          </p>
+          <div className="pt-2">
+            <Button variant="primary" onClick={() => navigate('/reports')}>
+              Back to reports
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const matchScore = typeof report.matchScore === 'number' ? report.matchScore : null
   const technicalQuestions = report.technicalQuestions || []
   const behavioralQuestions = report.behavioralQuestions || []
-  const roadmap = report.preparationPlan || []
+  const preparationPlan = report.preparationPlan || report.roadmap || []
   const skillGaps = report.skillGaps || []
 
-  // Current active items count
-  const activeCount =
-    activeTab === 'technical'
-      ? technicalQuestions.length
-      : activeTab === 'behavioral'
-      ? behavioralQuestions.length
-      : roadmap.length
+  const getSeverityColor = (severity) => {
+    const s = String(severity || '').toLowerCase()
+    if (s === 'high') return 'bg-[var(--danger-dim)] text-[var(--danger)] border-[var(--danger)]'
+    if (s === 'medium') return 'bg-[var(--warning-dim)] text-[var(--warning)] border-[var(--warning)]'
+    if (s === 'low') return 'bg-[var(--success-dim)] text-[var(--success)] border-[var(--success)]'
+    return 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--hairline)]'
+  }
+
+  const formattedDate = report.createdAt ? new Date(report.createdAt).toLocaleDateString() : ''
 
   return (
-    <div
-      ref={containerRef}
-      className="h-screen w-screen overflow-hidden flex bg-[var(--bg-base)] text-[var(--text-primary)] font-sans"
-    >
-      {/* 1. Left Sidebar (~240px-260px fixed width) */}
-      <aside className="w-[260px] h-full flex flex-col justify-between p-6 border-r border-[var(--hairline)] bg-[var(--bg-base)] shrink-0 select-none">
-        <div>
-          {/* Logo / Brand */}
-          <div
-            className="flex items-center space-x-3 cursor-pointer mb-8"
-            onClick={() => navigate('/dashboard')}
-          >
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)]/30 flex items-center justify-center text-[var(--accent)] font-bold text-xs">
-              AI
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display font-semibold text-sm tracking-tight text-[var(--text-primary)]">
-                Interview Prep AI
-              </span>
-              <span className="text-[10px] text-[var(--text-muted)] font-mono tracking-wider truncate max-w-[150px]">
-                {report.title}
-              </span>
-            </div>
-          </div>
-
-          {/* Sections Header */}
-          <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-3">
-            SECTIONS
-          </div>
-
-          {/* Navigation Buttons */}
-          <nav className="flex flex-col gap-2">
-            <button
-              onClick={() => setActiveTab('technical')}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
-                activeTab === 'technical'
-                  ? 'bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
-              }`}
-            >
-              <Code size={16} />
-              <span>Technical Questions</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('behavioral')}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
-                activeTab === 'behavioral'
-                  ? 'bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
-              }`}
-            >
-              <Users size={16} />
-              <span>Behavioral Questions</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('roadmap')}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
-                activeTab === 'roadmap'
-                  ? 'bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
-              }`}
-            >
-              <Calendar size={16} />
-              <span>Road Map</span>
-            </button>
-          </nav>
+    <div className="max-w-7xl mx-auto px-6 py-10 md:py-14">
+      {/* Top block */}
+      <div className="mb-8">
+        <div className="mb-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/reports')} className="gap-2 text-[var(--text-secondary)]">
+            <ArrowLeft size={16} />
+            Back to all reports
+          </Button>
         </div>
+        <h1 className="text-2xl md:text-3xl font-display font-bold text-[var(--text-primary)]">
+          {report.title || 'Interview Analysis Report'}
+        </h1>
+        {formattedDate && (
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            Generated on {formattedDate}
+          </p>
+        )}
+      </div>
 
-        {/* Bottom CTA */}
-        <div>
-          <button
-            onClick={() => (window.location.href = `/api/interview/resume/pdf/${interviewId}`)}
-            className="w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-full bg-[var(--accent)] text-[var(--bg-base)] font-medium text-sm hover:opacity-90 transition-opacity shadow-sm"
-          >
-            <Sparkles size={15} />
-            <span>Download Resume</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* 2. Center Main Content Area (flex: 1, independent vertical scrolling) */}
-      <main className="flex-1 h-full overflow-y-auto px-10 py-8 bg-[var(--bg-base)]">
-        <div className="max-w-3xl mx-auto anim-content">
-          {/* Header Row */}
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-[var(--hairline)]">
-            <div className="flex items-center space-x-3">
-              <h1 className="text-xl font-display font-semibold tracking-tight capitalize">
-                {activeTab === 'technical'
-                  ? 'Technical Questions'
-                  : activeTab === 'behavioral'
-                  ? 'Behavioral Questions'
-                  : 'Preparation Road Map'}
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--hairline)]">
-                {activeCount} {activeTab === 'roadmap' ? 'days' : 'questions'}
-              </span>
-            </div>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              ← Dashboard
-            </button>
-          </div>
-
-          {/* Content Views */}
-          {activeTab === 'technical' && (
-            <div className="flex flex-col gap-4">
-              {technicalQuestions.map((q, i) => {
-                const isExpanded = !!expandedCards[i]
-                return (
-                  <div
-                    key={i}
-                    onClick={() => toggleCard(i)}
-                    className="bg-[var(--bg-card)] border border-[var(--hairline)] rounded-xl p-5 cursor-pointer transition-all hover:border-[var(--accent)]/40"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start space-x-3 flex-1">
-                        <span className="px-2.5 py-1 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] font-mono text-xs font-bold shrink-0 mt-0.5">
-                          Q{i + 1}
-                        </span>
-                        <div className="flex-1">
-                          <p className="font-medium text-[var(--text-primary)] leading-normal">
-                            {q.question}
-                          </p>
-                          <p className="text-xs text-[var(--text-muted)] mt-1">
-                            <strong className="font-mono uppercase tracking-wider text-[10px]">Intention:</strong> {q.intention}
-                          </p>
-                        </div>
-                      </div>
-                      <ChevronDown
-                        size={18}
-                        className={`text-[var(--text-muted)] transition-transform duration-300 shrink-0 mt-1 ${
-                          isExpanded ? 'rotate-180 text-[var(--accent)]' : ''
-                        }`}
-                      />
-                    </div>
-
-                    {isExpanded && (
-                      <div className="mt-4 pt-4 border-t border-[var(--hairline)] text-sm text-[var(--text-secondary)] font-light leading-relaxed animate-fade-in">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-1">
-                          Recommended Approach:
-                        </p>
-                        {q.answer}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          {activeTab === 'behavioral' && (
-            <div className="flex flex-col gap-4">
-              {behavioralQuestions.map((q, i) => {
-                const isExpanded = !!expandedCards[i]
-                return (
-                  <div
-                    key={i}
-                    onClick={() => toggleCard(i)}
-                    className="bg-[var(--bg-card)] border border-[var(--hairline)] rounded-xl p-5 cursor-pointer transition-all hover:border-[var(--accent)]/40"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start space-x-3 flex-1">
-                        <span className="px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] text-[var(--text-secondary)] font-mono text-xs font-bold shrink-0 mt-0.5 border border-[var(--hairline)]">
-                          B{i + 1}
-                        </span>
-                        <div className="flex-1">
-                          <p className="font-medium text-[var(--text-primary)] leading-normal">
-                            {q.question}
-                          </p>
-                          <p className="text-xs text-[var(--text-muted)] mt-1">
-                            <strong className="font-mono uppercase tracking-wider text-[10px]">Intention:</strong> {q.intention}
-                          </p>
-                        </div>
-                      </div>
-                      <ChevronDown
-                        size={18}
-                        className={`text-[var(--text-muted)] transition-transform duration-300 shrink-0 mt-1 ${
-                          isExpanded ? 'rotate-180 text-[var(--accent)]' : ''
-                        }`}
-                      />
-                    </div>
-
-                    {isExpanded && (
-                      <div className="mt-4 pt-4 border-t border-[var(--hairline)] text-sm text-[var(--text-secondary)] font-light leading-relaxed animate-fade-in">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-1">
-                          Recommended Approach:
-                        </p>
-                        {q.answer}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-
-          {activeTab === 'roadmap' && (
-            <div className="flex flex-col gap-4">
-              {roadmap.map((day, i) => {
-                const isExpanded = !!expandedCards[i]
-                return (
-                  <div
-                    key={i}
-                    onClick={() => toggleCard(i)}
-                    className="bg-[var(--bg-card)] border border-[var(--hairline)] rounded-xl p-5 cursor-pointer transition-all hover:border-[var(--accent)]/40"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start space-x-3 flex-1">
-                        <span className="px-2.5 py-1 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] font-mono text-xs font-bold shrink-0 mt-0.5">
-                          Day {day.day || i + 1}
-                        </span>
-                        <div className="flex-1">
-                          <p className="font-medium text-[var(--text-primary)] leading-normal">
-                            {day.focus}
-                          </p>
-                          <p className="text-xs text-[var(--text-muted)] mt-1">
-                            {day.tasks?.length || 0} tasks planned
-                          </p>
-                        </div>
-                      </div>
-                      <ChevronDown
-                        size={18}
-                        className={`text-[var(--text-muted)] transition-transform duration-300 shrink-0 mt-1 ${
-                          isExpanded ? 'rotate-180 text-[var(--accent)]' : ''
-                        }`}
-                      />
-                    </div>
-
-                    {isExpanded && (
-                      <div className="mt-4 pt-4 border-t border-[var(--hairline)] space-y-2 animate-fade-in">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-2">
-                          Tasks for Today:
-                        </p>
-                        <ul className="list-disc list-inside space-y-1.5 text-sm text-[var(--text-secondary)] font-light">
-                          {day.tasks?.map((task, ti) => (
-                            <li key={ti}>{task}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      </main>
-
-      {/* 3. Right Sidebar (~280px-300px fixed width) */}
-      <aside className="w-[300px] h-full flex flex-col p-6 border-l border-[var(--hairline)] bg-[var(--bg-base)] shrink-0 overflow-y-auto select-none">
-        {/* Top Section: Match Score */}
-        <div>
-          <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-4">
-            MATCH SCORE
-          </div>
-          <div className="flex flex-col items-center justify-center py-4 bg-[var(--bg-card)] border border-[var(--hairline)] rounded-2xl">
-            <div className="relative w-28 h-28 flex items-center justify-center">
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  stroke="var(--hairline)"
-                  strokeWidth="8"
-                  fill="none"
-                />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  stroke="var(--accent)"
-                  strokeWidth="8"
-                  fill="none"
-                  strokeDasharray="251.2"
-                  strokeDashoffset={251.2 - (251.2 * matchScore) / 100}
-                  strokeLinecap="round"
-                  className="transition-all duration-1000 ease-out"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-3xl font-display font-bold text-[var(--text-primary)]">
-                  {matchScore}
+      {/* Main layout */}
+      <div className="mt-8 grid lg:grid-cols-[280px_1fr] gap-8 items-start">
+        {/* Left aside */}
+        <aside className="lg:sticky lg:top-24 space-y-6">
+          <div className="card p-6 space-y-6">
+            <div>
+              <p className="text-sm text-[var(--text-muted)]">Match score</p>
+              <div className="mt-1 flex items-baseline gap-1">
+                <span className="text-4xl font-display font-bold text-[var(--text-primary)]">
+                  {matchScore !== null ? matchScore : '—'}
                 </span>
-                <span className="text-[10px] font-mono text-[var(--accent)] font-semibold">
-                  %
-                </span>
+                {matchScore !== null && (
+                  <span className="text-2xl font-display font-bold text-[var(--accent)]">%</span>
+                )}
               </div>
             </div>
-            <p className="text-xs text-[var(--text-secondary)] font-medium mt-3 text-center px-4">
-              Strong match for this role
-            </p>
-          </div>
-        </div>
 
-        {/* Divider */}
-        <div className="my-6 w-full h-[1px] bg-[var(--hairline)]" />
+            <div>
+              <h3 className="text-sm font-medium text-[var(--text-secondary)] mb-3">Skill gaps</h3>
+              {skillGaps.length === 0 ? (
+                <p className="text-sm text-[var(--text-muted)]">No significant skill gaps identified.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {skillGaps.map((gap, index) => {
+                    const sev = String(gap.severity || 'low').toLowerCase()
+                    const sevClass = getSeverityColor(sev)
+                    return (
+                      <span
+                        key={index}
+                        className={`rounded-md border px-2.5 py-1 text-xs font-medium flex items-center gap-1.5 ${sevClass}`}
+                      >
+                        <span>{gap.skill}</span>
+                        <span className="text-[var(--text-muted)] font-normal">· {gap.severity}</span>
+                      </span>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
 
-        {/* Bottom Section: Skill Gaps */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-3">
-            SKILL GAPS
-          </div>
-          <div className="flex flex-col gap-2.5">
-            {skillGaps.map((gap, i) => (
-              <div
-                key={i}
-                className="p-3 bg-[var(--bg-card)] border border-[var(--hairline)] rounded-lg flex items-center justify-between gap-2"
+            <div className="pt-2">
+              <Button
+                variant="primary"
+                className="w-full gap-2"
+                onClick={downloadPdf}
+                disabled={downloading}
               >
-                <span className="text-xs font-medium text-[var(--text-primary)] line-clamp-1">
-                  {gap.skill}
-                </span>
-                <span
-                  className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border shrink-0 ${severityColor(
-                    gap.severity
-                  )}`}
-                >
-                  {gap.severity}
-                </span>
-              </div>
-            ))}
-            {skillGaps.length === 0 && (
-              <p className="text-xs text-[var(--text-muted)] italic">No significant skill gaps identified.</p>
-            )}
+                {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+                <span>{downloading ? 'Preparing PDF…' : 'Download resume PDF'}</span>
+              </Button>
+              {pdfError && (
+                <div className="mt-3 text-xs text-[var(--danger)] bg-[var(--danger-dim)] p-2.5 rounded-lg border border-[var(--danger)]" role="alert">
+                  {pdfError}
+                </div>
+              )}
+            </div>
           </div>
+        </aside>
+
+        {/* Main column */}
+        <div className="card p-6 sm:p-8 space-y-10">
+          {/* Technical questions section */}
+          <section>
+            <h2 className="font-display text-xl font-bold text-[var(--text-primary)] mb-4">
+              Technical questions
+            </h2>
+            {technicalQuestions.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">No technical questions available.</p>
+            ) : (
+              <div className="space-y-3">
+                {technicalQuestions.map((q, i) => {
+                  const isExpanded = !!expandedTech[i]
+                  return (
+                    <div key={i} className="border border-[var(--hairline)] rounded-xl overflow-hidden">
+                      <button
+                        type="button"
+                        className="w-full flex items-start justify-between gap-4 text-left p-4 bg-[var(--bg-card)] hover:bg-[var(--bg-elevated)] transition-colors"
+                        aria-expanded={isExpanded}
+                        aria-controls={`tech-panel-${i}`}
+                        onClick={() => toggleTech(i)}
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--hairline)] text-xs font-medium text-[var(--text-secondary)] shrink-0">
+                            T{i + 1}
+                          </span>
+                          <span className="font-medium text-sm text-[var(--text-primary)]">
+                            {q.question}
+                          </span>
+                        </div>
+                        <ChevronDown
+                          size={18}
+                          className={`text-[var(--text-muted)] transition-transform duration-200 shrink-0 mt-0.5 ${
+                            isExpanded ? 'rotate-180 text-[var(--accent)]' : ''
+                          }`}
+                        />
+                      </button>
+                      {isExpanded && (
+                        <div
+                          id={`tech-panel-${i}`}
+                          className="px-4 pb-4 pt-2 border-t border-[var(--hairline)] space-y-3 bg-[var(--bg-base)]"
+                        >
+                          {q.intention && (
+                            <div>
+                              <p className="text-xs font-medium text-[var(--text-muted)] mb-0.5">Intention</p>
+                              <p className="text-sm text-[var(--text-secondary)]">{q.intention}</p>
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-xs font-medium text-[var(--text-muted)] mb-0.5">Recommended Answer</p>
+                            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{q.answer || '—'}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Behavioral questions section */}
+          <section>
+            <h2 className="font-display text-xl font-bold text-[var(--text-primary)] mb-4">
+              Behavioral questions
+            </h2>
+            {behavioralQuestions.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">No behavioral questions available.</p>
+            ) : (
+              <div className="space-y-3">
+                {behavioralQuestions.map((q, i) => {
+                  const isExpanded = !!expandedBehavioral[i]
+                  return (
+                    <div key={i} className="border border-[var(--hairline)] rounded-xl overflow-hidden">
+                      <button
+                        type="button"
+                        className="w-full flex items-start justify-between gap-4 text-left p-4 bg-[var(--bg-card)] hover:bg-[var(--bg-elevated)] transition-colors"
+                        aria-expanded={isExpanded}
+                        aria-controls={`behavioral-panel-${i}`}
+                        onClick={() => toggleBehavioral(i)}
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--hairline)] text-xs font-medium text-[var(--text-secondary)] shrink-0">
+                            B{i + 1}
+                          </span>
+                          <span className="font-medium text-sm text-[var(--text-primary)]">
+                            {q.question}
+                          </span>
+                        </div>
+                        <ChevronDown
+                          size={18}
+                          className={`text-[var(--text-muted)] transition-transform duration-200 shrink-0 mt-0.5 ${
+                            isExpanded ? 'rotate-180 text-[var(--accent)]' : ''
+                          }`}
+                        />
+                      </button>
+                      {isExpanded && (
+                        <div
+                          id={`behavioral-panel-${i}`}
+                          className="px-4 pb-4 pt-2 border-t border-[var(--hairline)] space-y-3 bg-[var(--bg-base)]"
+                        >
+                          {q.intention && (
+                            <div>
+                              <p className="text-xs font-medium text-[var(--text-muted)] mb-0.5">Intention</p>
+                              <p className="text-sm text-[var(--text-secondary)]">{q.intention}</p>
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-xs font-medium text-[var(--text-muted)] mb-0.5">Recommended Answer</p>
+                            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{q.answer || '—'}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Preparation plan section */}
+          <section>
+            <h2 className="font-display text-xl font-bold text-[var(--text-primary)] mb-4">
+              Preparation plan
+            </h2>
+            {preparationPlan.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">No preparation plan available.</p>
+            ) : (
+              <div className="space-y-4">
+                {preparationPlan.map((day, i) => {
+                  const dayNum = day.day || i + 1
+                  const isExpanded = !!expandedPlan[i]
+                  const tasks = day.tasks || []
+                  return (
+                    <div key={i} className="border border-[var(--hairline)] rounded-xl p-5 space-y-3 bg-[var(--bg-card)]">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <span className="text-xs font-medium text-[var(--text-muted)]">
+                            Day {dayNum}
+                          </span>
+                          <p className="font-medium text-sm text-[var(--text-primary)]">
+                            {day.focus || 'Focus Area'}
+                          </p>
+                        </div>
+                        {tasks.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => togglePlan(i)}
+                            className="text-xs text-[var(--accent)] font-medium hover:underline flex items-center gap-1 shrink-0"
+                            aria-expanded={isExpanded}
+                            aria-controls={`plan-panel-${i}`}
+                          >
+                            <span>{isExpanded ? 'Hide tasks' : `View ${tasks.length} tasks`}</span>
+                            <ChevronDown size={14} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                          </button>
+                        )}
+                      </div>
+
+                      {tasks.length === 0 ? (
+                        <p className="text-sm text-[var(--text-muted)] italic">No tasks listed for this day.</p>
+                      ) : (
+                        isExpanded && (
+                          <div id={`plan-panel-${i}`} className="pt-3 border-t border-[var(--hairline)]">
+                            <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--text-secondary)]">
+                              {tasks.map((task, ti) => (
+                                <li key={ti}>{task}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
         </div>
-      </aside>
+      </div>
     </div>
   )
 }
-
-export default ReportPage

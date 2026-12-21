@@ -1,13 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient } from '../services/apiClient'
-import { ArrowRight, FileText, RefreshCw } from 'lucide-react'
-import gsap from 'gsap'
 import { Button } from '../components/ui/Button'
-import { Header } from '../components/Header'
-import { Footer } from '../components/Footer'
-import { SectionHeader } from '../components/ui/SectionHeader'
+import { Input, Textarea } from '../components/ui/Input'
+import { HangingResume } from '../components/ui/HangingResume'
+import { FileText, Upload, X, Loader2 } from 'lucide-react'
 
 function InterviewPage() {
   const { isAuthenticated } = useAuth()
@@ -17,64 +15,11 @@ function InterviewPage() {
   const [jobDescription, setJobDescription] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [reportId, setReportId] = useState(null)
+  const [report, setReport] = useState(null)
+  const [dragOver, setDragOver] = useState(false)
   const fileInputRef = useRef(null)
-  const containerRef = useRef(null)
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login', { replace: true })
-    }
-  }, [isAuthenticated, navigate])
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
-    const ctx = gsap.context(() => {
-      gsap.from('.anim-form', {
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: 'power3.out',
-      })
-      gsap.from('.anim-step', {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.steps-section',
-          start: 'top 85%',
-        },
-      })
-    }, containerRef)
-
-    return () => ctx.revert()
-  }, [])
-
-  const handleDrop = (e) => {
-    e.preventDefault()
-    const files = e.dataTransfer.files
-    if (files.length) {
-      setResumeFile(files[0])
-      setError('')
-    }
-  }
-
-  const handleFileChange = (e) => {
-    const files = e.target.files
-    if (files.length) {
-      setResumeFile(files[0])
-      setError('')
-    }
-  }
-
-  const handleDropAreaClick = () => {
-    fileInputRef.current?.click()
-  }
+  const openPicker = () => fileInputRef.current?.click()
 
   const validate = () => {
     if (!resumeFile) {
@@ -83,6 +28,10 @@ function InterviewPage() {
     }
     if (resumeFile.type !== 'application/pdf') {
       setError('Only PDF files are supported.')
+      return false
+    }
+    if (resumeFile.size > 3 * 1024 * 1024) {
+      setError('Resume must be 3 MB or smaller.')
       return false
     }
     if (!selfDescription.trim()) {
@@ -94,6 +43,30 @@ function InterviewPage() {
       return false
     }
     return true
+  }
+
+  const handleFile = (file) => {
+    if (!file) return
+    if (file.type !== 'application/pdf') {
+      setError('Only PDF files are supported.')
+      setResumeFile(null)
+    } else if (file.size > 3 * 1024 * 1024) {
+      setError('Resume must be 3 MB or smaller.')
+      setResumeFile(null)
+    } else {
+      setResumeFile(file)
+      setError('')
+    }
+  }
+
+  const handleDrop = (e) => {
+    e.preventDefault()
+    setDragOver(false)
+    handleFile(e.dataTransfer.files[0])
+  }
+
+  const handleFileChange = (e) => {
+    handleFile(e.target.files[0])
   }
 
   const handleSubmit = async (e) => {
@@ -108,9 +81,8 @@ function InterviewPage() {
       formData.append('resume', resumeFile)
       formData.append('selfDescription', selfDescription)
       formData.append('jobDescription', jobDescription)
-
       const data = await apiClient.postWithForm('/interview/', formData)
-      setReportId(data.interviewReport?._id || data.interviewReport?.id || null)
+      setReport(data.interviewReport || data.report || {})
     } catch (err) {
       setError(err.data?.message || 'Failed to generate report. Please try again.')
     } finally {
@@ -118,193 +90,127 @@ function InterviewPage() {
     }
   }
 
-  const steps = [
-    {
-      num: '01',
-      title: 'Upload resume',
-      body: 'Drop your resume PDF. We parse it and analyze your experience.',
-    },
-    {
-      num: '02',
-      title: 'Describe yourself',
-      body: 'Tell us about your background, strengths, and what you\'re targeting.',
-    },
-    {
-      num: '03',
-      title: 'Paste job description',
-      body: 'Paste the full job description so we can compute your skill gaps.',
-    },
-    {
-      num: '04',
-      title: 'Get your report',
-      body: 'Receive match score, questions, skill gaps, and a prep plan.',
-    },
-  ]
+  const canSubmit = Boolean(resumeFile) && selfDescription.trim() !== '' && jobDescription.trim() !== ''
 
   return (
-    <div ref={containerRef} className="min-h-screen flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)] font-sans grid-bg">
-      <Header />
+    <div className="max-w-3xl mx-auto px-6 py-10 md:py-14">
+      <header className="mb-10">
+        <h1 className="text-2xl md:text-3xl font-display font-bold tracking-tight text-text-primary">Create interview report</h1>
+        <p className="mt-2 text-sm text-text-secondary">Upload your resume and provide details to generate your interview preparation plan.</p>
+      </header>
 
-      <main className="relative z-10 flex-1 max-w-4xl mx-auto px-8 py-10">
-        <div className="anim-form mb-10">
-          <SectionHeader
-            title="Create interview report"
-            description="Upload your resume and paste a job description to get your match score, questions, and prep plan."
-          />
+      {error && (
+        <div role="alert" className="mb-6 bg-[var(--danger-dim)] border border-[var(--danger)] text-[var(--danger)] text-sm py-3 px-4 font-medium rounded-lg">
+          {error}
         </div>
+      )}
 
-        {error && (
-          <div className="anim-form mb-6 bg-[var(--danger-dim)] hairline border-[var(--danger)] text-[var(--danger)] text-sm py-3 px-4 rounded-lg font-medium animate-fade-in">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="anim-form space-y-6">
-          {/* Resume Upload */}
-          <div className="relative group">
-            <label className="block text-[2xs] font-mono uppercase tracking-wider text-text-muted mb-2">
-              Resume (PDF)
-            </label>
+      {report ? (
+        <div className="card p-6">
+          <p className="text-success font-medium">Report generated.</p>
+          <Button variant="primary" size="sm" className="mt-4" onClick={() => navigate(`/report/${report.id || report._id}`)}>View report</Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <div>
             <div
-              onDragOver={(e) => {
-                e.preventDefault()
-                e.currentTarget.classList.add('drag-over')
-              }}
-              onDragLeave={(e) => {
-                e.currentTarget.classList.remove('drag-over')
-              }}
-              onDrop={(e) => {
-                e.currentTarget.classList.remove('drag-over')
-                handleDrop(e)
-              }}
-              onClick={handleDropAreaClick}
-              className={cn(
-                'relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 cursor-pointer',
-                resumeFile ? 'border-accent bg-accent/5' : 'border-hairline bg-bg-card',
-                'group-hover:border-accent/50 group-hover:bg-bg-elevated',
-              )}
+              role="button"
+              tabIndex={0}
+              aria-label="Upload resume PDF"
+              onClick={openPicker}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker() } }}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+              onDragLeave={(e) => { e.preventDefault(); setDragOver(false) }}
+              onDrop={handleDrop}
+              className={`border-2 border-dashed rounded-xl p-6 sm:p-8 text-center cursor-pointer transition-colors ${dragOver ? 'border-[var(--accent)] bg-[var(--accent-dim)]' : 'border-[var(--border-strong)] bg-[var(--bg-card)] hover:border-[var(--accent)]'}`}
             >
-              <div className="flex flex-col items-center justify-center space-y-3">
-                <div className="w-12 h-12 rounded-lg flex items-center justify-center text-accent bg-accent/10 group-hover:scale-110 transition-transform">
-                  <FileText size={20} />
+              <div className="flex flex-col items-center">
+                <div className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--accent)] bg-[var(--accent-dim)] mb-3">
+                  {resumeFile ? <FileText size={20} /> : <Upload size={20} />}
                 </div>
-                <p className="text-sm font-medium text-text-primary">
-                  {resumeFile ? resumeFile.name : 'Drop your resume PDF here'}
-                </p>
-                <p className="text-[2xs] text-text-muted max-w-xs mx-auto">
-                  {resumeFile
-                    ? 'Change file'
-                    : 'PDF only · Max 3MB · Click or drag and drop'}
-                </p>
+                {resumeFile ? (
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    {resumeFile.name} — {(resumeFile.size / 1024 / 1024).toFixed(1)} MB
+                    <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setResumeFile(null) }}><X size={16} /></Button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-sm font-medium">Drop your resume PDF here</p>
+                    <p className="text-sm text-text-muted mt-1">PDF only · Max 3 MB · Click or drag and drop</p>
+                  </>
+                )}
               </div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                accept=".pdf"
-                onChange={handleFileChange}
-                className="sr-only"
-                aria-label="Resume PDF"
-              />
             </div>
+            <input type="file" accept="application/pdf" className="sr-only" ref={fileInputRef} onChange={handleFileChange} aria-label="Resume PDF" />
           </div>
 
-          {/* Self Description */}
-          <div className="anim-form">
-            <label htmlFor="selfDescription" className="block text-[2xs] font-mono uppercase tracking-wider text-text-muted mb-2">
-              Self description
-            </label>
-            <textarea
-              id="selfDescription"
-              value={selfDescription}
-              onChange={(e) => setSelfDescription(e.target.value)}
-              placeholder="e.g. I am a frontend engineer with 3 years of React experience, passionate about accessible design..."
-              rows={5}
-              className="input w-full font-body min-h-[120px] resize-none"
-            />
-          </div>
+          <Textarea
+            id="selfDescription"
+            label="Self description"
+            value={selfDescription}
+            onChange={(e) => setSelfDescription(e.target.value)}
+            placeholder="Tell us about your background, strengths, and the role you are targeting."
+            rows={8}
+            required
+            error={Boolean(error)}
+          />
 
-          {/* Job Description */}
-          <div className="anim-form">
-            <label htmlFor="jobDescription" className="block text-[2xs] font-mono uppercase tracking-wider text-text-muted mb-2">
-              Job description
-            </label>
-            <textarea
-              id="jobDescription"
-              value={jobDescription}
-              onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Paste the full job description here..."
-              rows={8}
-              className="input w-full font-body min-h-[180px] resize-none"
-            />
-          </div>
+          <Textarea
+            id="jobDescription"
+            label="Job description"
+            value={jobDescription}
+            onChange={(e) => setJobDescription(e.target.value)}
+            placeholder="Paste the full job description here..."
+            rows={10}
+            className="min-h-[12rem]"
+            required
+            error={Boolean(error)}
+          />
 
-          {reportId && (
-            <div className="anim-form bg-bg-card hairline border-[var(--hairline)] rounded-xl p-6 flex items-center space-x-3">
-              <RefreshCw size={16} className="text-accent animate-spin" />
-              <span className="text-sm text-text-primary">
-                Report generated successfully.
-              </span>
-              <button
-                type="button"
-                onClick={() => navigate(`/report/${reportId}`)}
-                className="ml-auto text-accent font-medium text-sm hover:underline"
-              >
-                View report →
-              </button>
-            </div>
-          )}
-
-          {/* Sticky Submit Button Container */}
-          <div className="anim-form pt-6 pb-10 sticky bottom-0 z-20 bg-[var(--bg-base)]">
-            <button
-              type="submit"
-              disabled={isLoading || !!reportId}
-              className="btn btn-primary w-full py-4 text-base"
-            >
+          <div>
+            <Button type="submit" variant="primary" size="lg" disabled={isLoading || !canSubmit} className="w-full">
               {isLoading ? (
-                <span className="inline-flex items-center space-x-2">
-                  <span className="w-5 h-5 hairline border-[var(--bg-base)] border-t-transparent rounded-full animate-spin" />
-                  <span>Generating report…</span>
-                </span>
-              ) : reportId ? (
-                <span>Report ready</span>
-              ) : (
-                <span className="inline-flex items-center space-x-2">
-                  Generate report
-                  <ArrowRight size={14} />
-                </span>
-              )}
-            </button>
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Generating report…
+                </>
+              ) : 'Generate report'}
+            </Button>
+            {!canSubmit && !isLoading && <p className="mt-2 text-sm text-text-muted">Complete all three fields to generate your report.</p>}
           </div>
         </form>
-      </main>
+      )}
 
-      {/* Steps */}
-      <section className="relative z-10 py-20 bg-bg-elevated hairline border-t border-[var(--hairline)]">
-        <div className="max-w-7xl mx-auto px-8">
-          <div className="steps-section grid md:grid-cols-4 gap-6">
-            {steps.map((step) => (
-              <div key={step.num} className="anim-step text-center space-y-3">
-                <div className="w-10 h-10 mx-auto hairline rounded-xl flex items-center justify-center text-accent font-mono text-sm font-bold bg-accent/10">
-                  {step.num}
-                </div>
-                <h4 className="font-medium text-text-primary">{step.title}</h4>
-                <p className="text-[2xs] text-text-muted font-light leading-relaxed">
-                  {step.body}
-                </p>
-              </div>
-            ))}
+      {isLoading && (
+        <div className="card p-6 mt-8" aria-live="polite">
+          <HangingResume />
+          <div className="flex items-center justify-center gap-2 mt-4 text-sm text-text-secondary">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Generating your interview prep. This can take a minute.
           </div>
         </div>
-      </section>
+      )}
 
-      <Footer />
+      <section className="mt-16 space-y-6">
+        <h2 className="text-2xl font-display font-bold">How it works</h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {[
+            { title: 'Upload resume', text: 'Upload your professional resume PDF for analysis.' },
+            { title: 'Add details', text: 'Provide a self-description and job description.' },
+            { title: 'Get report', text: 'Receive your custom interview preparation report.' }
+          ].map((step, i) => (
+            <div key={i} className="space-y-3">
+              <div className="w-8 h-8 rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center text-sm font-semibold">
+                {i + 1}
+              </div>
+              <h3 className="font-semibold">{step.title}</h3>
+              <p className="text-sm text-text-secondary">{step.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   )
-}
-
-function cn(...classes) {
-  return classes.filter(Boolean).join(' ')
 }
 
 export default InterviewPage

@@ -1,57 +1,22 @@
-/* ============================================================
-   Design Tokens — Dark & Light Themes
-   Derived from user palette: --ink-black #01161e, --dark-teal #124559,
-   --air-force-blue #598392, --ash-grey #aec3b0, --beige #eff6e0
-   ============================================================ */
-
-/* === Dark Theme (default) === */
-[data-theme='dark'] {
-  --bg-base: #01161e;
-  --bg-elevated: #124559;
-  --bg-card: #0e3747;
-  --bg-muted: rgba(1, 22, 30, 0.5);
-
-  --text-primary: #eff6e0;
-  --text-secondary: #aec3b0;
-  --text-muted: #598392;
-  --text-dim: rgba(89, 131, 146, 0.6);
-
-  --accent: #598392;
-  --accent-dim: rgba(89, 131, 146, 0.2);
-  --accent-ghost: rgba(89, 131, 146, 0.1);
-
-  --danger: #e63946;
-  --danger-dim: rgba(230, 57, 70, 0.2);
-
-  --hairline: #124559;
-  --border-subtle: rgba(174, 195, 176, 0.1);
-
-  --ink-black: #01161e;
-}
-
-/* === Light Theme — derived from same hues, WCAG AA compliant === */
-/* Backgrounds from #eff6e0 / #aec3b0 tints; text #01161e; accent #4a7a87
-   (#598392 darkened to pass WCAG AA at ~4.7:1 as text on white) */
 [data-theme='light'] {
-  --bg-base: #f5f9f2;
-  --bg-elevated: #e8efe6;
-  --bg-card: #ffffff;
-  --bg-muted: rgba(1, 22, 30, 0.1);
-
-  --text-primary: #01161e;
-  --text-secondary: #6d8a80;
-  --text-muted: #8da098;
-  --text-dim: rgba(109, 138, 128, 0.5);
-
-  --accent: #4a7a87;
-  --accent-dim: rgba(74, 122, 135, 0.15);
-  --accent-ghost: rgba(74, 122, 135, 0.08);
-
-  --danger: #dc2626;
-  --danger-dim: rgba(220, 38, 38, 0.15);
-
-  --hairline: #e2e8f0;
-  --border-subtle: rgba(174, 195, 176, 0.2);
-
-  --ink-black: #01161e;
+  color-scheme: light;
+  --bg-base: #f5f9f2;  --bg-card: #ffffff;  --bg-elevated: #e9f0e6;
+  --text-primary: #01161e;  --text-secondary: #35525c;  --text-muted: #546e77;
+  --accent: #124559;  --accent-hover: #0c3444;  --on-accent: #eff6e0;
+  --accent-dim: rgba(18,69,89,.12);
+  --hairline: #c5d4c8;  --border-strong: #5f7f86;
+  --danger: #b42318;  --danger-dim: rgba(180,35,24,.12);
+  --success: #1b6b46; --success-dim: rgba(27,107,70,.12);
+  --warning: #8a5a00; --warning-dim: rgba(138,90,0,.12);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-base: #01161e;  --bg-card: #0a2a36;  --bg-elevated: #0e3747;
+  --text-primary: #eff6e0;  --text-secondary: #aec3b0;  --text-muted: #8fb0b9;
+  --accent: #7fb0b9;  --accent-hover: #9cc4cb;  --on-accent: #01161e;
+  --accent-dim: rgba(127,176,185,.16);
+  --hairline: #124559;  --border-strong: #5f8794;
+  --danger: #ff8a80;  --danger-dim: rgba(255,138,128,.16);
+  --success: #7fd1a8; --success-dim: rgba(127,209,168,.16);
+  --warning: #f0c36a; --warning-dim: rgba(240,195,106,.16);
 }
