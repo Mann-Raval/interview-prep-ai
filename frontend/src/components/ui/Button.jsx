@@ -15,7 +15,7 @@ export function Button({
 
   const variants = {
     primary:
-      'bg-accent text-bg-base border-acent hover:bg-accent-dim text-sm font-medium transition-all active:scale-95',
+      'bg-accent text-bg-base border-accent hover:bg-accent-dim text-sm font-medium transition-all active:scale-95',
     secondary:
       'bg-transparent text-text-primary border-hairline hover:border-text-muted hover:bg-bg-elevated text-sm font-medium transition-all active:scale-95',
     ghost:

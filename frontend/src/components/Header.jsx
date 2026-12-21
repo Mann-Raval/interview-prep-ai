@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { BRAND_NAME } from '../config/brand'
-import { Menu, X, Moon, Sun } from 'lucide-react'
+import { Moon, Sun, X, Menu } from 'lucide-react'
 import gsap from 'gsap'
 
 function cn(...classes) {
@@ -70,19 +70,29 @@ export function Header() {
     try { await logout(); navigate('/', { replace: true }) } catch { /* ignore */ }
   }
 
+  // Close menu on outside click
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      const menu = menuRef.current
+      const trigger = triggerRef.current
+      if (menu && !menu.contains(e.target) && trigger && !trigger.contains(e.target)) {
+        setIsMenuOpen(false)
+      }
+    }
+    document.addEventListener('click', handleOutsideClick)
+    return () => document.removeEventListener('click', handleOutsideClick)
+  }, [])
+
   const closeMenu = useCallback(() => setIsMenuOpen(false), [])
 
   useEffect(() => {
-    if (!isMenuOpen) return
-    const handleKey = (e) => {
-      if (e.key === 'Escape') {
-        closeMenu()
-        triggerRef.current?.focus()
-      }
+    if (isMenuOpen) {
+      // Lock body scroll while menu is open
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
     }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [isMenuOpen, closeMenu])
+  }, [isMenuOpen])
 
   const focusableSelector = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
@@ -102,13 +112,19 @@ export function Header() {
         focusable[(currentIndex + 1) % focusable.length]?.focus()
       }
     }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      closeMenu()
+      triggerRef.current?.focus()
+    }
   }
 
   useEffect(() => {
     document.addEventListener('keydown', handleMenuKeyDown)
     return () => document.removeEventListener('keydown', handleMenuKeyDown)
-  }, [isMenuOpen])
+  }, [isMenuOpen, closeMenu])
 
+  // Scroll hide/show: disabled under prefers-reduced-motion
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
@@ -133,10 +149,9 @@ export function Header() {
     return () => ctx.revert()
   }, [])
 
-  const hideOnLanding = location.pathname === '/' && !isAuthenticated
   const navClassName = cn(
     'fixed top-0 left-0 right-0 z-50 h-20 border-b border-[var(--hairline)] bg-bg-base/80 backdrop-blur-md transition-colors duration-300',
-    hideOnLanding ? 'hidden' : '',
+    '' // no hideOnLanding - header always visible
   )
 
   return (
@@ -146,13 +161,9 @@ export function Header() {
           <nav data-header className={navClassName}>
             <div className="max-w-7xl mx-auto px-8 h-full flex items-center justify-between">
               <div className="flex items-center space-x-3 cursor-pointer group" onClick={() => navigate('/')}>
-                <div className="w-8 h-8 hairline rounded-lg flex items-center justify-center text-accent font-bold text-sm group-hover:border-accent transition-colors bg-accent/10">
-                  {BRAND_NAME.charAt(0)}
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-display font-semibold tracking-tight text-sm text-[var(--text-primary)]">
-                    {BRAND_NAME}
-                  </span>
+                {/* Plain text/logo mark - no bordered box */}
+                <div className="font-display font-semibold tracking-tight text-sm text-[var(--text-primary)]">
+                  {BRAND_NAME}
                 </div>
               </div>
 
@@ -171,67 +182,68 @@ export function Header() {
                     <Link to="/login" className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                       Log in
                     </Link>
-                    <button onClick={() => navigate('/register')} className="text-sm font-medium text-[var(--text-primary)] bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors">
+                    <button onClick={() => navigate('/register')}
+                      className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--bg-base)] bg-[var(--text-primary)] hover:opacity-90 transition-opacity"
+                    >
                       Create account
                     </button>
                   </>
                 )}
-                <button onClick={toggleTheme} className="p-2 hairline rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
+                <button onClick={toggleTheme} className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
                   {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
                 </button>
               </div>
 
               <div className="md:hidden flex items-center">
-                <button onClick={() => setIsMenuOpen((prev) => !prev)} className="p-2 hairline rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-expanded={isMenuOpen} aria-label="Toggle menu">
+                <button onClick={() => setIsMenuOpen((prev) => !prev)}
+                  ref={(el) => { triggerRef.current = el; return el }}
+                  className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-expanded={isMenuOpen} aria-label="Toggle menu"
+                >
                   {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
                 </button>
               </div>
             </div>
           </nav>
 
-          <div className="fixed inset-0 z-[60] flex flex-col bg-bg-base text-[var(--text-primary)] md:hidden" role="menu" aria-label="Main navigation" ref={(el) => (menuRef.current = el)}>
-            <div className="flex items-center justify-between px-8 py-6 border-b border-[var(--hairline)]">
-              <span className="font-display font-semibold tracking-tight text-sm text-[var(--text-primary)]">
-                {BRAND_NAME}
-              </span>
-              <button onClick={closeMenu} className="p-2 hairline rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Close menu">
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6">
-              {isAuthenticated ? (
-                <>
-                  <Link to="/profile" onClick={closeMenu} className="block px-4 py-3 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors">
-                    Profile
-                  </Link>
-                  <button onClick={handleLogout} className="block px-4 py-3 rounded-xl text-sm font-medium text-danger hover:text-danger hover:bg-danger/10 transition-colors">
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/login" onClick={closeMenu} className="block px-4 py-3 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors">
-                    Log in
-                  </Link>
-                  <Link to="/register" onClick={closeMenu} className="block px-4 py-3 rounded-xl text-sm font-medium text-[var(--text-primary)] bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors">
-                    Create account
-                  </Link>
-                </>
-              )}
-
-              <div className="pt-4 border-t border-[var(--hairline)]">
-                <button onClick={closeMenu} className="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors">
-                  {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-                  <span>Switch to {theme === 'light' ? 'dark' : 'light'} mode</span>
+          {/* Mobile menu overlay - only rendered when open */}
+          {isMenuOpen && (
+            <div className="fixed inset-0 z-[59] bg-bg-base text-[var(--text-primary)] md:hidden overflow-y-auto" role="menu" aria-label="Main navigation" ref={(el) => (menuRef.current = el)}>
+              <div className="flex items-center justify-between px-8 py-6 border-b border-[var(--hairline)]">
+                <span className="font-display font-semibold tracking-tight text-sm text-[var(--text-primary)]">
+                  {BRAND_NAME}
+                </span>
+                <button onClick={closeMenu} className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Close menu">
+                  <X size={20} />
                 </button>
               </div>
-            </div>
 
-            <div className="px-8 py-6 border-t border-[var(--hairline)] text-[2xs] text-[var(--text-muted)] font-mono tracking-wider">
-              © 2026 {BRAND_NAME}
+              <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+                {isAuthenticated ? (
+                  <>
+                    <Link to="/profile" onClick={closeMenu} className="block px-4 py-3 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors">
+                      Profile
+                    </Link>
+                    <button onClick={handleLogout} className="block px-4 py-3 w-full text-left rounded-xl text-sm font-medium text-danger hover:text-danger hover:bg-danger/10 transition-colors">
+                      Log out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/login" onClick={closeMenu} className="block px-4 py-3 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-bg-elevated transition-colors">
+                      Log in
+                    </Link>
+                    <Link to="/register" onClick={closeMenu} className="block px-4 py-3 rounded-xl text-sm font-medium text-[var(--bg-base)] bg-[var(--text-primary)] hover:opacity-90 transition-opacity text-center">
+                      Create account
+                    </Link>
+                  </>
+                )}
+              </div>
+
+              <div className="px-8 py-6 border-t border-[var(--hairline)] text-[2xs] text-[var(--text-muted)] font-mono tracking-wider">
+                © 2026 {BRAND_NAME}
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
     </>

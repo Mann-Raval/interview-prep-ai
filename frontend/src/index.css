@@ -1,6 +1,27 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-card: var(--bg-card);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-danger: var(--danger);
+  --color-danger-dim: var(--danger-dim);
+  --color-hairline: var(--hairline);
+}
+
+/* Guarantee theme utility classes exist in built CSS */
+.text-accent { color: var(--color-accent); }
+.bg-accent\\/10 { background-color: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.text-text-muted { color: var(--color-text-muted); }
+.bg-bg-elevated { background-color: var(--color-bg-elevated); }
+.bg-bg-base { background-color: var(--color-bg-base); }
+
 @theme {
   --font-display: "Space Grotesk", sans-serif;
   --font-ui: "Space Grotesk", sans-serif;
@@ -55,79 +76,3 @@
     background: var(--air-force-blue, #598392);
   }
 }
-
-@layer components {
-  .hairline {
-    border-color: var(--hairline);
-    border-width: 1px;
-    border-style: solid;
-  }
-
-  .grid-bg {
-    background-image:
-      linear-gradient(rgba(174, 195, 176, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(174, 195, 176, 0.05) 1px, transparent 1px);
-    background-size: 56px 56px;
-    background-position: center center;
-  }
-
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--hairline);
-    border-radius: 16px;
-    box-shadow: 0 10px 30px -10px rgba(1, 22, 30, 0.7);
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-family: var(--font-ui);
-    font-size: 0.875rem;
-    font-weight: 500;
-    padding: 0.75rem 1.5rem;
-    border-radius: 12px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    color: var(--beige);
-    box-shadow: 0 4px 20px rgba(89, 131, 146, 0.3);
-  }
-
-  .btn-primary:hover:not(:disabled) {
-    background: var(--dark-teal);
-    border-color: var(--accent);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 25px rgba(89, 131, 146, 0.4);
-  }
-
-  .btn-secondary {
-    background: rgba(18, 69, 89, 0.4);
-    color: var(--text-primary);
-    border-color: var(--dark-teal);
-    backdrop-blur: 8px;
-  }
-
-  .btn-secondary:hover:not(:disabled) {
-    background: rgba(18, 69, 89, 0.8);
-    border-color: var(--accent);
-  }
-
-  .btn-ghost {
-    background: transparent;
-    color: var(--text-secondary);
-  }
-
-  .btn-ghost:hover:not(:disabled) {
-    color: var(--text-primary);
-    background: rgba(18, 69, 89, 0.3);
-  }
-}
-
