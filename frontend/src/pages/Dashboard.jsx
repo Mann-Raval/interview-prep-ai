@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient } from '../services/apiClient'
 import { Button } from '../components/ui/Button'
+import { SkillGaps } from '../components/ui/SkillGaps'
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -65,16 +66,11 @@ export default function DashboardPage() {
         <div className="lg:col-span-2">
           <h2 className="text-xl font-display font-bold mb-4">Skill gaps</h2>
           {latestReport && latestReport.skillGaps?.length > 0 ? (
-            <div className="card p-6 flex flex-wrap gap-2">
-              {latestReport.skillGaps.map((sg, i) => {
-                const sev = (sg.severity || 'low').toLowerCase();
-                const label = sev.charAt(0).toUpperCase() + sev.slice(1);
-                return (
-                  <span key={i} className={`px-3 py-1 rounded-full text-xs font-medium border ${sev === 'high' ? 'bg-[var(--danger-dim)] text-[var(--danger)] border-[var(--danger)]' : sev === 'medium' ? 'bg-[var(--warning-dim)] text-[var(--warning)] border-[var(--warning)]' : 'bg-[var(--success-dim)] text-[var(--success)] border-[var(--success)]'}`}>
-                    {sg.skill} ({label})
-                  </span>
-                );
-              })}
+            <div className="card p-6">
+              <SkillGaps gaps={latestReport.skillGaps} columns={2} />
+              <p className="mt-4 border-t border-[var(--hairline)] pt-4 text-xs text-[var(--text-muted)]">
+                From your latest report{latestReport.title ? `: ${latestReport.title}` : ''}
+              </p>
             </div>
           ) : (
             <div className="card p-6 text-[var(--text-muted)]">No skill gaps identified yet.</div>
@@ -90,7 +86,7 @@ export default function DashboardPage() {
                   <p className="font-medium text-[var(--text-primary)]">{r.title || 'Untitled'}</p>
                   <p className="text-sm text-[var(--text-muted)]">{new Date(r.createdAt).toLocaleDateString()}</p>
                 </div>
-                <Link to={`/report/${r._id}`} className="btn btn-ghost text-sm">View</Link>
+                <Button as={Link} to={`/report/${r._id}`} variant="ghost" size="sm">View</Button>
               </div>
             ))}
             {reports.length === 0 && (

@@ -3,7 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient, getErrorMessage } from '../services/apiClient'
 import { Button } from '../components/ui/Button'
-import { ChevronDown, ArrowLeft, Download, FileText, AlertCircle, Loader2 } from 'lucide-react'
+import { ChevronDown, ArrowLeft, Download, FileText, AlertCircle, Loader2, Trash2 } from 'lucide-react'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { SkillGaps } from '../components/ui/SkillGaps'
 
 export default function ReportPage() {
   const { isAuthenticated } = useAuth()
@@ -15,6 +17,8 @@ export default function ReportPage() {
   const [error, setError] = useState('')
 
   const [downloading, setDownloading] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [pdfError, setPdfError] = useState('')
 
   const [expandedTech, setExpandedTech] = useState({})
@@ -58,6 +62,18 @@ export default function ReportPage() {
       setPdfError(getErrorMessage(err))
     } finally {
       setDownloading(false)
+    }
+  }
+
+  const removeReport = async () => {
+    setDeleting(true)
+    try {
+      await apiClient.delete(`/interview/report/${interviewId}`)
+      navigate('/reports', { replace: true })
+    } catch (err) {
+      setPdfError(getErrorMessage(err))
+      setConfirmOpen(false)
+      setDeleting(false)
     }
   }
 
@@ -139,14 +155,6 @@ export default function ReportPage() {
     )
   }
 
-  const getSeverityColor = (severity) => {
-    const s = String(severity || '').toLowerCase()
-    if (s === 'high') return 'bg-[var(--danger-dim)] text-[var(--danger)] border-[var(--danger)]'
-    if (s === 'medium') return 'bg-[var(--warning-dim)] text-[var(--warning)] border-[var(--warning)]'
-    if (s === 'low') return 'bg-[var(--success-dim)] text-[var(--success)] border-[var(--success)]'
-    return 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--hairline)]'
-  }
-
   const formattedDate = report.createdAt ? new Date(report.createdAt).toLocaleDateString() : ''
 
   return (
@@ -191,21 +199,7 @@ export default function ReportPage() {
               {skillGaps.length === 0 ? (
                 <p className="text-sm text-[var(--text-muted)]">No significant skill gaps identified.</p>
               ) : (
-                <div className="flex flex-wrap gap-2">
-                  {skillGaps.map((gap, index) => {
-                    const sev = String(gap.severity || 'low').toLowerCase()
-                    const sevClass = getSeverityColor(sev)
-                    return (
-                      <span
-                        key={index}
-                        className={`rounded-md border px-2.5 py-1 text-xs font-medium flex items-center gap-1.5 ${sevClass}`}
-                      >
-                        <span>{gap.skill}</span>
-                        <span className="text-[var(--text-muted)] font-normal">· {gap.severity}</span>
-                      </span>
-                    )
-                  })}
-                </div>
+                <SkillGaps gaps={skillGaps} />
               )}
             </div>
 
@@ -219,6 +213,19 @@ export default function ReportPage() {
                 {downloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                 <span>{downloading ? 'Preparing PDF…' : 'Download resume PDF'}</span>
               </Button>
+              <Button variant="danger" className="w-full gap-2 mt-2" onClick={() => setConfirmOpen(true)}>
+                <Trash2 size={16} />
+                <span>Delete report</span>
+              </Button>
+              <ConfirmDialog
+                open={confirmOpen}
+                title="Delete this report?"
+                message="The questions, skill gaps and plan will be removed. This can't be undone."
+                confirmLabel="Delete"
+                busy={deleting}
+                onConfirm={removeReport}
+                onCancel={() => setConfirmOpen(false)}
+              />
               {pdfError && (
                 <div className="mt-3 text-xs text-[var(--danger)] bg-[var(--danger-dim)] p-2.5 rounded-lg border border-[var(--danger)] break-words" role="alert">
                   {pdfError}

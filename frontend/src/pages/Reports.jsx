@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient, getErrorMessage } from '../services/apiClient'
+import { Trash2 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 
 export default function ReportsPage() {
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [toDelete, setToDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     const load = async () => {
@@ -22,6 +26,20 @@ export default function ReportsPage() {
     }
     load()
   }, [])
+
+  const confirmDelete = async () => {
+    if (!toDelete) return
+    setDeleting(true)
+    try {
+      await apiClient.delete(`/interview/report/${toDelete._id}`)
+      setReports((prev) => prev.filter((r) => r._id !== toDelete._id))
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setDeleting(false)
+      setToDelete(null)
+    }
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
@@ -45,10 +63,10 @@ export default function ReportsPage() {
         {reports.map((report) => {
           const hasScore = typeof report.matchScore === 'number' && report.matchScore > 0;
           return (
+            <div key={report._id} className="group card flex items-center hover:border-accent transition-colors">
             <Link
-              key={report._id}
               to={`/report/${report._id}`}
-              className="group card p-5 flex items-center justify-between hover:border-accent transition-colors"
+              className="flex-1 min-w-0 p-5 flex items-center justify-between gap-4"
             >
               <div>
                 <p className="text-sm font-medium text-[var(--text-primary)]">{report.title || 'Untitled Report'}</p>
@@ -60,9 +78,27 @@ export default function ReportsPage() {
                 {hasScore ? `${report.matchScore}%` : 'No score'}
               </span>
             </Link>
+            <button
+              type="button"
+              aria-label={`Delete ${report.title || 'report'}`}
+              onClick={() => setToDelete(report)}
+              className="mr-3 p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-dim)] md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition"
+            >
+              <Trash2 size={18} />
+            </button>
+            </div>
           );
         })}
       </div>
+      <ConfirmDialog
+        open={!!toDelete}
+        title="Delete this report?"
+        message={`“${toDelete?.title || 'Untitled report'}” and its questions, skill gaps and plan will be removed. This can't be undone.`}
+        confirmLabel="Delete"
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </div>
   )
 }

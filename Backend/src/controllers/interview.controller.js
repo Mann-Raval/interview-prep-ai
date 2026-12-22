@@ -1,3 +1,4 @@
+const mongoose = require("mongoose")
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
@@ -97,4 +98,24 @@ async function generateResumePdfController(req, res) {
     res.send(pdfBuffer)
 }
 
-module.exports = { generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
+/**
+ * @description Controller to delete one interview report of the logged in user.
+ */
+async function deleteInterviewReportController(req, res) {
+    const { interviewId } = req.params
+
+    if (!mongoose.isValidObjectId(interviewId)) {
+        return res.status(400).json({ message: "Invalid report id." })
+    }
+
+    const deleted = await interviewReportModel.findOneAndDelete({ _id: interviewId, user: req.user.id })
+
+    if (!deleted) {
+        return res.status(404).json({ message: "Interview report not found." })
+    }
+
+    res.status(200).json({ message: "Interview report deleted successfully." })
+}
+
+module.exports = {
+    deleteInterviewReportController, generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }

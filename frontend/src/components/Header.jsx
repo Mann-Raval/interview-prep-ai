@@ -3,6 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { BRAND_NAME } from '../config/brand'
 import { Moon, Sun, X, Menu } from 'lucide-react'
+import { Button } from './ui/Button'
 
 export function Header() {
   const { logout, isAuthenticated } = useAuth()
@@ -56,12 +57,12 @@ export function Header() {
                   <Link to="/dashboard" className={`text-sm font-medium ${location.pathname === '/dashboard' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`} aria-current={location.pathname === '/dashboard' ? 'page' : undefined}>Dashboard</Link>
                   <Link to="/reports" className={`text-sm font-medium ${location.pathname === '/reports' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`} aria-current={location.pathname === '/reports' ? 'page' : undefined}>Reports</Link>
                   <Link to="/profile" className={`text-sm font-medium ${location.pathname === '/profile' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`} aria-current={location.pathname === '/profile' ? 'page' : undefined}>Profile</Link>
-                  <button onClick={handleLogout} className="btn btn-ghost px-3 h-9 text-sm">Log out</button>
+                  <Button onClick={handleLogout} variant="ghost" size="sm">Log out</Button>
                 </>
               ) : (
                 <>
-                  <Link to="/login" className="btn btn-ghost px-3 h-9 text-sm">Log in</Link>
-                  <Link to="/register" className="btn btn-primary px-3 h-9 text-sm">Create account</Link>
+                  <Button as={Link} to="/login" variant="ghost" size="sm">Log in</Button>
+                  <Button as={Link} to="/register" variant="primary" size="sm">Create account</Button>
                 </>
               )}
               <button onClick={toggleTheme} className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]" aria-label="Toggle theme">
@@ -85,15 +86,15 @@ export function Header() {
           <nav className="flex flex-col gap-4">
             {isAuthenticated ? (
               <>
-                <Link to="/dashboard" onClick={closeMenu} className="btn btn-ghost justify-start">Dashboard</Link>
-                <Link to="/reports" onClick={closeMenu} className="btn btn-ghost justify-start">Reports</Link>
-                <Link to="/profile" onClick={closeMenu} className="btn btn-ghost justify-start">Profile</Link>
-                <button onClick={() => { handleLogout(); closeMenu() }} className="btn btn-ghost justify-start text-[var(--danger)]">Log out</button>
+                <Button as={Link} to="/dashboard" onClick={closeMenu} variant="ghost" className="justify-start">Dashboard</Button>
+                <Button as={Link} to="/reports" onClick={closeMenu} variant="ghost" className="justify-start">Reports</Button>
+                <Button as={Link} to="/profile" onClick={closeMenu} variant="ghost" className="justify-start">Profile</Button>
+                <Button onClick={() => { handleLogout(); closeMenu() }} variant="ghost" className="justify-start text-[var(--danger)]">Log out</Button>
               </>
             ) : (
               <>
-                <Link to="/login" onClick={closeMenu} className="btn btn-ghost justify-start">Log in</Link>
-                <Link to="/register" onClick={closeMenu} className="btn btn-primary">Create account</Link>
+                <Button as={Link} to="/login" onClick={closeMenu} variant="ghost" className="justify-start">Log in</Button>
+                <Button as={Link} to="/register" onClick={closeMenu} variant="primary">Create account</Button>
               </>
             )}
           </nav>

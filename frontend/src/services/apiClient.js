@@ -128,6 +128,15 @@ export const apiClient = {
     return response;
   },
 
+  async delete(endpoint) {
+    const response = await fetch(`${API_BASE_URL}${API_PREFIX}${endpoint}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
+    return handleResponse(response);
+  },
+
   async get(endpoint) {
     const response = await fetch(`${API_BASE_URL}${API_PREFIX}${endpoint}`, {
       method: "GET",
