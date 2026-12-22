@@ -13,23 +13,22 @@ export function getErrorMessage(err) {
 
   const status = err.status ?? err.response?.status ?? err.code;
 
-  // Network failure: fetch throws TypeError with message 'Failed to fetch'
   if (err.name === 'TypeError' || err.name === 'NetworkError' || err instanceof TypeError) {
     return NETWORK_MESSAGE;
   }
 
   if (typeof status === 'number') {
-    if (status === 429 || status === 503 || status >= 500) return BUSY_MESSAGE;
+    if (status === 429 || status === 502 || status === 503 || status === 504) return BUSY_MESSAGE;
+    if (status === 500) return 'Something went wrong on our side. Please try again.';
     if (status === 401) return 'Your session has expired. Please log in again.';
     if (status === 403) return "You don't have permission to do that.";
-    if (status === 404) return "We couldn't find that report.";
+    if (status === 404) return "We couldn't find what you were looking for.";
   }
 
   const raw = typeof err === 'string' ? err : err.data?.message ?? err.message ?? err.detail;
 
   if (typeof raw !== 'string' || raw.length === 0) return NETWORK_MESSAGE;
 
-  // Strip HTML, script fragments, stack traces and template internals
   let message = raw
     .replace(/<[^>]*>/g, ' ')
     .replace(/<\/?([a-zA-Z][^>]*)>/g, ' ')
@@ -39,8 +38,7 @@ export function getErrorMessage(err) {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Never allow markup / API internals to reach the screen
-  if (/<[^>]+>/i.test(message) || /ApiError/i.test(message) || /\bhtml/i.test(message)) {
+  if (/<[^>]+>/i.test(message) || /\bApiError\b/i.test(message)) {
     return NETWORK_MESSAGE;
   }
   if (message.startsWith('at ') || message.includes('at Object')) {
@@ -103,9 +101,17 @@ export const apiClient = {
   },
 
   async postBlob(endpoint, options = {}) {
+    return this._fetchBlob(endpoint, { ...options, method: 'POST' });
+  },
+
+  async getBlob(endpoint, options = {}) {
+    return this._fetchBlob(endpoint, { ...options, method: 'GET' });
+  },
+
+  async _fetchBlob(endpoint, options = {}) {
     const response = await fetch(`${API_BASE_URL}${API_PREFIX}${endpoint}`, {
-      method: options.method || "POST",
-      credentials: "include",
+      method: options.method || 'GET',
+      credentials: 'include',
       headers: options.headers,
       body: options.body,
     });

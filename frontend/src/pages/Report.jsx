@@ -43,7 +43,7 @@ export default function ReportPage() {
     setDownloading(true)
     setPdfError('')
     try {
-      const res = await apiClient.postBlob(`/interview/resume/pdf/${interviewId}`)
+      const res = await apiClient.getBlob(`/interview/resume/pdf/${interviewId}`)
       const blob = await res.blob()
       if (!blob || blob.size === 0) throw new Error('The file was empty.')
       const url = URL.createObjectURL(blob)

@@ -20,7 +20,7 @@ export default function DashboardPage() {
         if (allReports.length > 0) {
           const newest = [...allReports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0]
           const detailed = await apiClient.get(`/interview/report/${newest._id}`)
-          setLatestReport(detailed)
+          setLatestReport(detailed.interviewReport || detailed)
         }
       } catch (err) {
         setReports([])
@@ -66,11 +66,15 @@ export default function DashboardPage() {
           <h2 className="text-xl font-display font-bold mb-4">Skill gaps</h2>
           {latestReport && latestReport.skillGaps?.length > 0 ? (
             <div className="card p-6 flex flex-wrap gap-2">
-              {latestReport.skillGaps.map((sg, i) => (
-                <span key={i} className={`px-3 py-1 rounded-full text-xs font-medium border ${sg.severity === 'High' ? 'bg-[var(--danger-dim)] text-[var(--danger)] border-[var(--danger)]' : sg.severity === 'Medium' ? 'bg-[var(--warning-dim)] text-[var(--warning)] border-[var(--warning)]' : 'bg-[var(--success-dim)] text-[var(--success)] border-[var(--success)]'}`}>
-                  {sg.skill} ({sg.severity})
-                </span>
-              ))}
+              {latestReport.skillGaps.map((sg, i) => {
+                const sev = (sg.severity || 'low').toLowerCase();
+                const label = sev.charAt(0).toUpperCase() + sev.slice(1);
+                return (
+                  <span key={i} className={`px-3 py-1 rounded-full text-xs font-medium border ${sev === 'high' ? 'bg-[var(--danger-dim)] text-[var(--danger)] border-[var(--danger)]' : sev === 'medium' ? 'bg-[var(--warning-dim)] text-[var(--warning)] border-[var(--warning)]' : 'bg-[var(--success-dim)] text-[var(--success)] border-[var(--success)]'}`}>
+                    {sg.skill} ({label})
+                  </span>
+                );
+              })}
             </div>
           ) : (
             <div className="card p-6 text-[var(--text-muted)]">No skill gaps identified yet.</div>

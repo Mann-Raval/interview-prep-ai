@@ -42,23 +42,26 @@ export default function ReportsPage() {
           </div>
         )}
 
-        {reports.map((report) => (
-          <Link
-            key={report._id}
-            to={`/report/${report._id}`}
-            className="group card p-5 flex items-center justify-between hover:border-accent transition-colors"
-          >
-            <div>
-              <p className="text-sm font-medium text-[var(--text-primary)]">{report.title || 'Untitled Report'}</p>
-              <p className="text-sm text-[var(--text-muted)]">
-                {new Date(report.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-            <span className={`text-xs font-semibold px-2 py-1 rounded ${report.matchScore >= 70 ? 'bg-[var(--success-dim)] text-[var(--success)]' : report.matchScore >= 40 ? 'bg-[var(--warning-dim)] text-[var(--warning)]' : 'bg-[var(--danger-dim)] text-[var(--danger)]'}`}>
-              {report.matchScore ?? '--'}%
-            </span>
-          </Link>
-        ))}
+        {reports.map((report) => {
+          const hasScore = typeof report.matchScore === 'number' && report.matchScore > 0;
+          return (
+            <Link
+              key={report._id}
+              to={`/report/${report._id}`}
+              className="group card p-5 flex items-center justify-between hover:border-accent transition-colors"
+            >
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">{report.title || 'Untitled Report'}</p>
+                <p className="text-sm text-[var(--text-muted)]">
+                  {new Date(report.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${hasScore ? (report.matchScore >= 70 ? 'bg-[var(--success-dim)] text-[var(--success)]' : report.matchScore >= 40 ? 'bg-[var(--warning-dim)] text-[var(--warning)]' : 'bg-[var(--danger-dim)] text-[var(--danger)]') : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--hairline)]'}`}>
+                {hasScore ? `${report.matchScore}%` : 'No score'}
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </div>
   )

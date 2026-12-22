@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import fs from 'fs'
 import path from 'path'
 
-const BASE = 'http://localhost:5174'
+const BASE = 'http://localhost:5173'
 const OUT = path.resolve('screenshots')
 fs.mkdirSync(OUT, { recursive: true })
 
