@@ -61,9 +61,7 @@ export default function LandingPage() {
         <div className="lg:col-span-5">
           <Suspense fallback={<StaticSheetFallback />}>
             <ErrorBoundary>
-              <div className="h-[420px]">
-                <HangingResume />
-              </div>
+              <HangingResume />
             </ErrorBoundary>
           </Suspense>
         </div>
