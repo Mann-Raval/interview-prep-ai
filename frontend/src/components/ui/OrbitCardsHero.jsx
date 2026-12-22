@@ -4,7 +4,7 @@ import { LiquidGlassButton } from './LiquidGlassButton'
 
 export function OrbitCardsHero({ onGetStarted }) {
   return (
-    <div className="relative min-h-[85vh] flex items-center justify-center px-6 py-20 overflow-hidden bg-[radial-gradient(ellipse_at_top,rgba(18,69,89,0.4)_0%,transparent_70%)]">
+    <div className="relative min-h-[85vh] flex items-center justify-center px-6 py-20 overflow-hidden bg-[radial-gradient(ellipse_at_top,rgba(127,85,57,0.25)_0%,transparent_70%)]">
       {/* Ambient Depth Elements */}
       <div className="absolute w-[500px] h-[500px] rounded-full bg-[var(--dark-teal)]/20 blur-[130px] pointer-events-none -top-20 -left-20" />
       <div className="absolute w-[500px] h-[500px] rounded-full bg-[var(--air-force-blue)]/15 blur-[140px] pointer-events-none -bottom-20 -right-20" />

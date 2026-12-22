@@ -1,22 +1,22 @@
 [data-theme='light'] {
   color-scheme: light;
-  --bg-base: #f5f9f2;  --bg-card: #ffffff;  --bg-elevated: #e9f0e6;
-  --text-primary: #01161e;  --text-secondary: #35525c;  --text-muted: #546e77;
-  --accent: #124559;  --accent-hover: #0c3444;  --on-accent: #eff6e0;
-  --accent-dim: rgba(18,69,89,.12);
-  --hairline: #c5d4c8;  --border-strong: #5f7f86;
-  --danger: #b42318;  --danger-dim: rgba(180,35,24,.12);
-  --success: #1b6b46; --success-dim: rgba(27,107,70,.12);
-  --warning: #8a5a00; --warning-dim: rgba(138,90,0,.12);
+  --bg-base: #ede0d4;  --bg-card: #f7f0e8;  --bg-elevated: #e8d5c1;
+  --text-primary: #2b1a0f;  --text-secondary: #5c3d28;  --text-muted: #7f5539;
+  --accent: #7f5539;  --accent-hover: #6a4530;  --on-accent: #f7f0e8;
+  --accent-dim: rgba(127,85,57,.12);
+  --hairline: #d8bda0;  --border-strong: #9c6644;
+  --danger: #a63a26;  --danger-dim: rgba(166,58,38,.12);
+  --success: #4d6b3a; --success-dim: rgba(77,107,58,.14);
+  --warning: #84520a; --warning-dim: rgba(132,82,10,.14);
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-base: #01161e;  --bg-card: #0a2a36;  --bg-elevated: #0e3747;
-  --text-primary: #eff6e0;  --text-secondary: #aec3b0;  --text-muted: #8fb0b9;
-  --accent: #7fb0b9;  --accent-hover: #9cc4cb;  --on-accent: #01161e;
-  --accent-dim: rgba(127,176,185,.16);
-  --hairline: #124559;  --border-strong: #5f8794;
-  --danger: #ff8a80;  --danger-dim: rgba(255,138,128,.16);
-  --success: #7fd1a8; --success-dim: rgba(127,209,168,.16);
-  --warning: #f0c36a; --warning-dim: rgba(240,195,106,.16);
+  --bg-base: #1e140d;  --bg-card: #2a1d14;  --bg-elevated: #38271b;
+  --text-primary: #ede0d4;  --text-secondary: #dcc4a9;  --text-muted: #b08968;
+  --accent: #ddb892;  --accent-hover: #e6ccb2;  --on-accent: #2b1a0f;
+  --accent-dim: rgba(221,184,146,.16);
+  --hairline: #4a3425;  --border-strong: #8a664a;
+  --danger: #f0937c;  --danger-dim: rgba(240,147,124,.16);
+  --success: #a9c58b; --success-dim: rgba(169,197,139,.16);
+  --warning: #e8b868; --warning-dim: rgba(232,184,104,.16);
 }

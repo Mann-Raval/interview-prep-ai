@@ -20,8 +20,8 @@ const clamp = THREE.MathUtils.clamp
 const SHEET_W = 2.3
 const SHEET_H = 3.25
 const ROPE_LENGTH = 1.4
-const BRAND = '#124559'
-const BRAND_ON = '#eff6e0'
+const BRAND = '#7f5539'
+const BRAND_ON = '#f7f0e8'
 const SANS = 'Inter, "Segoe UI", Arial, sans-serif'
 const SERIF = '"Playfair Display", Georgia, serif'
 
@@ -30,7 +30,7 @@ const SERIF = '"Playfair Display", Georgia, serif'
 function readTheme() {
   const cs = getComputedStyle(document.documentElement)
   const v = (name, fallback) => cs.getPropertyValue(name).trim() || fallback
-  return { thread: v('--border-strong', '#5f7f86'), pin: v('--text-secondary', '#35525c') }
+  return { thread: v('--border-strong', '#9c6644'), pin: v('--text-secondary', '#5c3d28') }
 }
 
 function useThemeColors() {
@@ -70,11 +70,11 @@ function drawPaper() {
   c.width = W
   c.height = H
   const g = c.getContext('2d')
-  const ink = '#1d2b32'
-  const soft = '#8f9ca2'
-  const bar = '#cfd6da'
+  const ink = '#2b1a0f'
+  const soft = '#a38b78'
+  const bar = '#e0d1c1'
 
-  g.fillStyle = '#fbfaf5'
+  g.fillStyle = '#fffaf4'
   g.fillRect(0, 0, W, H)
   const shade = g.createLinearGradient(0, 0, 0, H)
   shade.addColorStop(0, 'rgba(255,255,255,0.55)')
@@ -116,7 +116,7 @@ function drawPaper() {
     g.font = `700 28px ${SANS}`
     const tw = g.measureText(title).width
     g.fillText(title, M, y)
-    g.fillStyle = '#dfe4e6'
+    g.fillStyle = '#eadfd3'
     g.fillRect(M + tw + 22, y - 10, W - 2 * M - tw - 22, 2)
     y += 38
   }
@@ -130,7 +130,7 @@ function drawPaper() {
     y += 50
     bullets.forEach((w, i) => {
       if (i === highlight) {
-        g.fillStyle = 'rgba(255, 213, 79, 0.6)'
+        g.fillStyle = 'rgba(232, 178, 82, 0.55)'
         rr(g, M + 22, y - 7, w + 14, 30, 8)
         g.fill()
       }
@@ -159,7 +159,7 @@ function drawPaper() {
       cx = M
       y += 58
     }
-    g.fillStyle = 'rgba(18, 69, 89, 0.10)'
+    g.fillStyle = 'rgba(127, 85, 57, 0.10)'
     rr(g, cx, y, w, 42, 21)
     g.fill()
     g.fillStyle = BRAND
@@ -190,17 +190,17 @@ function drawClip() {
   c.width = 256
   c.height = 128
   const g = c.getContext('2d')
-  g.fillStyle = '#22313a'
+  g.fillStyle = '#3a2618'
   rr(g, 8, 24, 240, 96, 18)
   g.fill()
   g.fillStyle = 'rgba(255, 255, 255, 0.16)'
   rr(g, 18, 31, 220, 20, 10)
   g.fill()
-  g.fillStyle = '#d3dce0'
+  g.fillStyle = '#e6ccb2'
   g.beginPath()
   g.arc(128, 38, 10, 0, Math.PI * 2)
   g.fill()
-  g.fillStyle = '#22313a'
+  g.fillStyle = '#3a2618'
   g.beginPath()
   g.arc(128, 38, 4, 0, Math.PI * 2)
   g.fill()
