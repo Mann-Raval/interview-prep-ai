@@ -22,7 +22,7 @@ const SHEET_H = 3.25
 const ROPE_LENGTH = 1.4
 const BRAND = '#7f5539'
 const BRAND_ON = '#f7f0e8'
-const SANS = 'Inter, "Segoe UI", Arial, sans-serif'
+const SANS = '"Plus Jakarta Sans Variable", "Segoe UI", Arial, sans-serif'
 const SERIF = '"Playfair Display", Georgia, serif'
 
 /* ---------- theme colours (thread + pin follow light / dark mode) ---------- */

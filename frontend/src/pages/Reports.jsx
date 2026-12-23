@@ -44,7 +44,7 @@ export default function ReportsPage() {
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-display font-bold text-[var(--text-primary)]">All reports</h1>
+        <h1 className="text-3xl font-display font-medium text-[var(--text-primary)]">All reports</h1>
         <Button onClick={() => window.location.href = '/interview'} variant="primary">Create report</Button>
       </div>
 

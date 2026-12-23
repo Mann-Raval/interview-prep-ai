@@ -95,7 +95,7 @@ function InterviewPage() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-10 md:py-14">
       <header className="mb-10">
-        <h1 className="text-2xl md:text-3xl font-display font-bold tracking-tight text-text-primary">Create interview report</h1>
+        <h1 className="text-2xl md:text-3xl font-display font-medium tracking-tight text-text-primary">Create interview report</h1>
         <p className="mt-2 text-sm text-text-secondary">Upload your resume and provide details to generate your interview preparation plan.</p>
       </header>
 
@@ -191,7 +191,7 @@ function InterviewPage() {
       )}
 
       <section className="mt-16 space-y-6">
-        <h2 className="text-2xl font-display font-bold">How it works</h2>
+        <h2 className="text-2xl font-display font-medium">How it works</h2>
         <div className="grid md:grid-cols-3 gap-6">
           {[
             { title: 'Upload resume', text: 'Upload your professional resume PDF for analysis.' },

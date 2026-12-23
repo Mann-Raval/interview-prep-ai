@@ -27,6 +27,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
+      data-lenis-prevent
       onCancel={(e) => {
         e.preventDefault() // Esc
         if (!busy) onCancel()

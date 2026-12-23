@@ -1,19 +1,26 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from 'react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { BRAND_NAME } from '../config/brand'
 import { Moon, Sun, X, Menu } from 'lucide-react'
 import { Button } from './ui/Button'
+import { cn } from '../lib/utils'
+
+const APP_LINKS = [
+  { to: '/dashboard', label: 'Dashboard', match: (p) => p === '/dashboard' },
+  { to: '/reports', label: 'Reports', match: (p) => p === '/reports' || p.startsWith('/report/') },
+  { to: '/profile', label: 'Profile', match: (p) => p === '/profile' },
+]
 
 export function Header() {
-  const { logout, isAuthenticated } = useAuth()
+  const { isAuthenticated, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [theme, setThemeState] = useState('dark')
   const [mounted, setMounted] = useState(false)
-  const menuRef = useRef(null)
-  const triggerRef = useRef(null)
+  const [pill, setPill] = useState(null)
+  const navRef = useRef(null)
+  const itemRefs = useRef({})
 
   useEffect(() => {
     setMounted(true)
@@ -38,66 +45,153 @@ export function Header() {
   const closeMenu = useCallback(() => setIsMenuOpen(false), [])
 
   useEffect(() => {
-    if (isMenuOpen) document.body.style.overflow = 'hidden'
-    else document.body.style.overflow = ''
-  }, [isMenuOpen])
+    document.body.style.overflow = isMenuOpen ? 'hidden' : ''
+    if (!isMenuOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') closeMenu() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isMenuOpen, closeMenu])
+
+  // the white pill that slides under the active link
+  const active = isAuthenticated ? APP_LINKS.find((l) => l.match(location.pathname)) : null
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = active && itemRefs.current[active.to]
+      setPill(el ? { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight } : null)
+    }
+    measure()
+    if (!navRef.current) return
+    const ro = new ResizeObserver(measure)
+    ro.observe(navRef.current)
+    return () => ro.disconnect()
+  }, [active?.to, mounted, isAuthenticated])
+
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-active)] hover:text-[var(--text-primary)]"
+    >
+      {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+    </button>
+  )
+
+  if (!mounted) return null
 
   return (
     <>
-      {mounted && (
-        <header className="sticky top-0 z-40 h-16 bg-[var(--bg-base)] border-b border-[var(--hairline)]">
-          <div className="max-w-6xl mx-auto px-6 h-full flex items-center justify-between">
-            <Link to="/" className="font-display font-semibold text-lg text-[var(--text-primary)]">
-              Interview Prep AI
-            </Link>
+      <header className="pointer-events-none sticky top-0 z-40 pt-4">
+        {/* soft fade so content never runs under the bare logo */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 -z-10 h-24"
+          style={{ background: 'linear-gradient(to bottom, var(--bg-base) 25%, transparent)' }}
+        />
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-6">
+          <Link
+            to="/"
+            className="pointer-events-auto font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]"
+          >
+            Interview Prep AI
+          </Link>
 
-            <nav className="hidden md:flex items-center gap-6">
-              {isAuthenticated ? (
-                <>
-                  <Link to="/dashboard" className={`text-sm font-medium ${location.pathname === '/dashboard' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`} aria-current={location.pathname === '/dashboard' ? 'page' : undefined}>Dashboard</Link>
-                  <Link to="/reports" className={`text-sm font-medium ${location.pathname === '/reports' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`} aria-current={location.pathname === '/reports' ? 'page' : undefined}>Reports</Link>
-                  <Link to="/profile" className={`text-sm font-medium ${location.pathname === '/profile' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`} aria-current={location.pathname === '/profile' ? 'page' : undefined}>Profile</Link>
-                  <Button onClick={handleLogout} variant="ghost" size="sm">Log out</Button>
-                </>
-              ) : (
-                <>
-                  <Button as={Link} to="/login" variant="ghost" size="sm">Log in</Button>
-                  <Button as={Link} to="/register" variant="primary" size="sm">Create account</Button>
-                </>
-              )}
-              <button onClick={toggleTheme} className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]" aria-label="Toggle theme">
-                {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
-              </button>
-            </nav>
-
-            <button onClick={() => setIsMenuOpen(true)} className="md:hidden p-2 rounded-lg text-[var(--text-secondary)]" aria-label="Open menu">
-              <Menu size={24} />
-            </button>
-          </div>
-        </header>
-      )}
-
-      {isMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-[var(--bg-base)] p-6 md:hidden">
-          <div className="flex items-center justify-between mb-8">
-            <span className="font-display font-semibold text-lg">Interview Prep AI</span>
-            <button onClick={closeMenu} className="p-2 rounded-lg" aria-label="Close menu"><X size={24} /></button>
-          </div>
-          <nav className="flex flex-col gap-4">
+          <nav
+            ref={navRef}
+            aria-label="Main"
+            className="glass pointer-events-auto relative hidden items-center gap-1 rounded-full p-1.5 md:flex"
+          >
+            {pill && (
+              <span
+                aria-hidden="true"
+                className="absolute rounded-full bg-[var(--glass-active)] shadow-[var(--glass-active-shadow)] transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)]"
+                style={pill}
+              />
+            )}
             {isAuthenticated ? (
               <>
-                <Button as={Link} to="/dashboard" onClick={closeMenu} variant="ghost" className="justify-start">Dashboard</Button>
-                <Button as={Link} to="/reports" onClick={closeMenu} variant="ghost" className="justify-start">Reports</Button>
-                <Button as={Link} to="/profile" onClick={closeMenu} variant="ghost" className="justify-start">Profile</Button>
-                <Button onClick={() => { handleLogout(); closeMenu() }} variant="ghost" className="justify-start text-[var(--danger)]">Log out</Button>
+                {APP_LINKS.map((l) => {
+                  const isActive = active?.to === l.to
+                  return (
+                    <Link
+                      key={l.to}
+                      to={l.to}
+                      ref={(el) => { itemRefs.current[l.to] = el }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(
+                        'relative z-10 inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors',
+                        isActive
+                          ? 'text-[var(--text-primary)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      )}
+                    >
+                      {l.label}
+                    </Link>
+                  )
+                })}
+                <Button onClick={handleLogout} variant="ghost" size="sm">Log out</Button>
               </>
             ) : (
               <>
-                <Button as={Link} to="/login" onClick={closeMenu} variant="ghost" className="justify-start">Log in</Button>
-                <Button as={Link} to="/register" onClick={closeMenu} variant="primary">Create account</Button>
+                <Button as={Link} to="/login" variant="ghost" size="sm">Log in</Button>
+                <Button as={Link} to="/register" variant="primary" size="sm">Create account</Button>
               </>
             )}
+            {themeButton}
           </nav>
+
+          <div className="pointer-events-auto flex items-center gap-1 md:hidden">
+            {themeButton}
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((v) => !v)}
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMenuOpen}
+              className="glass inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--text-primary)]"
+            >
+              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {isMenuOpen && (
+        <div
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex flex-col bg-[var(--bg-base)]/95 px-6 pt-4 backdrop-blur-xl md:hidden"
+        >
+          <div className="flex h-12 items-center justify-between">
+            <span className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              Interview Prep AI
+            </span>
+            <button
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close menu"
+              className="glass inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--text-primary)]"
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <div className="mt-10 flex flex-col gap-2">
+            {isAuthenticated ? (
+              <>
+                {APP_LINKS.map((l) => (
+                  <Button key={l.to} as={Link} to={l.to} onClick={closeMenu} variant="ghost" size="lg" className="justify-start text-2xl font-display">
+                    {l.label}
+                  </Button>
+                ))}
+                <Button onClick={() => { handleLogout(); closeMenu() }} variant="ghost" size="lg" className="justify-start text-[var(--danger)]">
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button as={Link} to="/login" onClick={closeMenu} variant="ghost" size="lg" className="justify-start">Log in</Button>
+                <Button as={Link} to="/register" onClick={closeMenu} variant="primary" size="lg">Create account</Button>
+              </>
+            )}
+          </div>
         </div>
       )}
     </>

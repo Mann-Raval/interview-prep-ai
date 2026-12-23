@@ -107,7 +107,7 @@ export default function ReportPage() {
           <div className="mx-auto w-12 h-12 rounded-full bg-[var(--danger-dim)] flex items-center justify-center text-[var(--danger)]">
             <AlertCircle size={24} />
           </div>
-          <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">Report not found</h2>
+          <h2 className="text-xl font-display font-medium text-[var(--text-primary)]">Report not found</h2>
           <p className="text-sm text-[var(--text-secondary)] break-words" role="alert">
             {error || 'The requested interview report could not be found.'}
           </p>
@@ -136,7 +136,7 @@ export default function ReportPage() {
           <div className="mx-auto w-12 h-12 rounded-full bg-[var(--bg-elevated)] border border-[var(--hairline)] flex items-center justify-center text-[var(--text-muted)]">
             <FileText size={24} />
           </div>
-          <h1 className="text-2xl md:text-3xl font-display font-bold text-[var(--text-primary)]">
+          <h1 className="text-2xl md:text-3xl font-display font-medium text-[var(--text-primary)]">
             This report came back empty
           </h1>
           <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto break-words">
@@ -167,7 +167,7 @@ export default function ReportPage() {
             Back to all reports
           </Button>
         </div>
-        <h1 className="text-2xl md:text-3xl font-display font-bold text-[var(--text-primary)]">
+        <h1 className="text-2xl md:text-3xl font-display font-medium text-[var(--text-primary)]">
           {report.title || 'Interview Analysis Report'}
         </h1>
         {formattedDate && (
@@ -185,11 +185,11 @@ export default function ReportPage() {
             <div>
               <p className="text-sm text-[var(--text-muted)]">Match score</p>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className="text-4xl font-display font-bold text-[var(--text-primary)]">
+                <span className="text-4xl font-display font-medium text-[var(--text-primary)]">
                   {matchScore !== null ? matchScore : '—'}
                 </span>
                 {matchScore !== null && (
-                  <span className="text-2xl font-display font-bold text-[var(--accent)]">%</span>
+                  <span className="text-2xl font-display font-medium text-[var(--accent)]">%</span>
                 )}
               </div>
             </div>

@@ -41,7 +41,7 @@ export default function DashboardPage() {
     <div className="max-w-6xl mx-auto px-6 py-10 md:py-14">
       <div className="flex items-center justify-between mb-10">
         <div>
-          <h1 className="text-3xl font-display font-bold text-[var(--text-primary)]">Welcome back, {user?.username}</h1>
+          <h1 className="text-3xl font-display font-medium text-[var(--text-primary)]">Welcome back, {user?.username}</h1>
           <p className="text-[var(--text-secondary)]">Manage your interview preparation reports.</p>
         </div>
         <Button onClick={() => navigate('/interview')} variant="primary">New report</Button>
@@ -64,7 +64,7 @@ export default function DashboardPage() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <h2 className="text-xl font-display font-bold mb-4">Skill gaps</h2>
+          <h2 className="text-xl font-display font-medium mb-4">Skill gaps</h2>
           {latestReport && latestReport.skillGaps?.length > 0 ? (
             <div className="card p-6">
               <SkillGaps gaps={latestReport.skillGaps} columns={2} />
@@ -78,7 +78,7 @@ export default function DashboardPage() {
         </div>
 
         <div>
-          <h2 className="text-xl font-display font-bold mb-4">Recent reports</h2>
+          <h2 className="text-xl font-display font-medium mb-4">Recent reports</h2>
           <div className="space-y-4">
             {reports.slice(0, 5).map((r) => (
               <div key={r._id} className="card p-4 flex justify-between items-center">
