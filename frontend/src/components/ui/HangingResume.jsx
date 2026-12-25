@@ -256,22 +256,15 @@ function Scene({ anchorEl, colors, visible, reduceMotion, fontsReady, onDragStar
     const ix = clamp(sx - lastShift.current.x, -0.1, 0.1) * 0.6
     const iy = clamp(sy - lastShift.current.y, -0.1, 0.1) * 0.6
     lastShift.current = { x: sx, y: sy }
-    if (sx || sy || ix || iy) {
-      const last = rope.points.length - 1
-      rope.points.forEach((p, i) => {
-        const w = i / last // the free end lags the most, the pin not at all
-        p.x += sx
-        p.y += sy
-        p.px += sx + ix * w
-        p.py += sy + iy * w
-      })
-    }
+    if (sx || sy || ix || iy) rope.shift(sx, sy, ix, iy)
     anchor.x = a.x
     anchor.y = a.y
 
     rope.step(delta, state.clock.elapsedTime)
 
-    rope.points.forEach((p, i) => {
+    // draw the blended positions: smooth on any screen refresh rate
+    const pts = rope.renderPoints()
+    pts.forEach((p, i) => {
       positions[i * 3] = p.x
       positions[i * 3 + 1] = p.y
       positions[i * 3 + 2] = 0.01
@@ -280,7 +273,6 @@ function Scene({ anchorEl, colors, visible, reduceMotion, fontsReady, onDragStar
     if (pinRef.current) pinRef.current.position.set(anchor.x, anchor.y, 0.03)
 
     if (pivotRef.current) {
-      const pts = rope.points
       const n = pts.length
       const tip = pts[n - 1]
       // angle over the last two segments (steadier than one), limited and eased
@@ -324,7 +316,7 @@ function Scene({ anchorEl, colors, visible, reduceMotion, fontsReady, onDragStar
       if (!hitTest(e.clientX, e.clientY)) return
       e.preventDefault()
       const p = toWorld(e.clientX, e.clientY)
-      const tip = rope.tip()
+      const tip = rope.renderTip()
       offset = { x: tip.x - p.x, y: tip.y - p.y } // no jump when you grab it
       rope.moveDrag(tip.x, tip.y)
       rope.startDrag()

@@ -19,7 +19,10 @@ export default function DashboardPage() {
         const allReports = data.interviewReports || []
         setReports(allReports)
         if (allReports.length > 0) {
-          const newest = [...allReports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0]
+          const newest = [...allReports]
+            .filter((r) => !r.status || r.status === 'completed')
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0]
+          if (!newest) return
           const detailed = await apiClient.get(`/interview/report/${newest._id}`)
           setLatestReport(detailed.interviewReport || detailed)
         }

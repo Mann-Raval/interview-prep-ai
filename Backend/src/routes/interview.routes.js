@@ -3,47 +3,32 @@ const authMiddleware = require("../middlewares/auth.middleware")
 const interviewController = require("../controllers/interview.controller")
 const upload = require("../middlewares/file.middleware")
 
-const interviewRouter = express.Router()
+/** `limiters` come from createLimiters(), so each app instance owns its counters. */
+function createInterviewRouter(limiters) {
+    const router = express.Router()
 
+    // every route here needs a logged-in user (also gives the limiters a user id to count by)
+    router.use(authMiddleware.authUser)
 
+    /** POST /api/interview/ — queue a new report (resume PDF + job description + self description). */
+    router.post("/", limiters.generate, upload.single("resume"), interviewController.generateInterViewReportController)
 
-/**
- * @route POST /api/interview/
- * @description generate new interview report on the basis of user self description,resume pdf and job description.
- * @access private
- */
-interviewRouter.post("/", authMiddleware.authUser, upload.single("resume"), interviewController.generateInterViewReportController)
+    /** GET /api/interview/ — all reports of the logged in user. */
+    router.get("/", interviewController.getAllInterviewReportsController)
 
-/**
- * @route GET /api/interview/report/:interviewId
- * @description get interview report by interviewId.
- * @access private
- */
-interviewRouter.get("/report/:interviewId", authMiddleware.authUser, interviewController.getInterviewReportByIdController)
+    /** GET /api/interview/report/:interviewId — one report, including its status. */
+    router.get("/report/:interviewId", interviewController.getInterviewReportByIdController)
 
+    /** POST /api/interview/report/:interviewId/retry — queue a failed report again. */
+    router.post("/report/:interviewId/retry", limiters.generate, interviewController.retryReportController)
 
-/**
- * @route GET /api/interview/
- * @description get all interview reports of logged in user.
- * @access private
- */
-interviewRouter.get("/", authMiddleware.authUser, interviewController.getAllInterviewReportsController)
+    /** DELETE /api/interview/report/:interviewId */
+    router.delete("/report/:interviewId", interviewController.deleteInterviewReportController)
 
+    /** GET /api/interview/resume/pdf/:interviewReportId — tailored resume as a PDF. */
+    router.get("/resume/pdf/:interviewReportId", limiters.pdf, interviewController.generateResumePdfController)
 
-/**
- * @route GET /api/interview/resume/pdf
- * @description generate resume pdf on the basis of user self description, resume content and job description.
- * @access private
- */
-interviewRouter.get("/resume/pdf/:interviewReportId", authMiddleware.authUser, interviewController.generateResumePdfController)
+    return router
+}
 
-
-
-/**
- * @route DELETE /api/interview/report/:interviewId
- * @description delete one interview report of the logged in user.
- * @access private
- */
-interviewRouter.delete("/report/:interviewId", authMiddleware.authUser, interviewController.deleteInterviewReportController)
-
-module.exports = interviewRouter
+module.exports = createInterviewRouter

@@ -13,6 +13,11 @@ export function getErrorMessage(err) {
 
   const status = err.status ?? err.response?.status ?? err.code;
 
+  // our server sends a `code` together with a message that is already written for users
+  if (typeof err.data?.code === 'string' && typeof err.data?.message === 'string' && status !== 500) {
+    return err.data.message;
+  }
+
   if (err.name === 'TypeError' || err.name === 'NetworkError' || err instanceof TypeError) {
     return NETWORK_MESSAGE;
   }

@@ -4,41 +4,53 @@
 //
 //   const rope = createRope({ length: 2.2, anchor: { x: 0, y: 3 } })
 //   // every frame:   rope.step(deltaSeconds, elapsedSeconds)
-//   // read:          rope.tip()  -> { x, y }   (where the clip / sheet hangs)
-//   //                rope.tipAngle() -> radians (rotate the sheet around Z by this)
-//   //                rope.points -> array of { x, y } to draw the thread
+//   // draw with:     rope.renderPoints()  -> smoothed copy of the points (use this for drawing)
+//   //                rope.renderTip()     -> { x, y } where the clip / sheet hangs
+//   // page scrolled: rope.shift(dx, dy, lagX, lagY)  moves the whole rope with the page
 //   // pointer drag:  rope.startDrag() / rope.moveDrag(x, y) / rope.endDrag()
+//
+// The physics runs at a fixed rate (default 120 Hz). Drawing blends between the two
+// latest physics states, so motion stays smooth whatever the screen refresh rate is.
 
 export function createRope({
   segments = 12,
   length = 2.2,
   anchor = { x: 0, y: 0 },
   gravity = 14,        // world units / s^2
-  damping = 0.992,     // per fixed step (60 Hz). Lower = settles faster
+  damping = 0.992,     // per 1/60 s. Lower = settles faster
   iterations = 14,     // constraint passes: higher = stiffer rope
   windStrength = 0.7,  // gentle idle sway; set 0 to disable
-  dragStiffness = 0.35 // how strongly the tip follows the pointer
+  dragStiffness = 0.35, // how strongly the tip follows the pointer (per 1/60 s)
+  hz = 120,            // physics steps per second
 } = {}) {
   const restLength = length / segments
-  const STEP = 1 / 60
+  const STEP = 1 / hz
+  const damp = Math.pow(damping, 60 / hz)
+  const stiff = 1 - Math.pow(1 - dragStiffness, 60 / hz)
 
-  const points = Array.from({ length: segments + 1 }, (_, i) => ({
-    x: anchor.x,
-    y: anchor.y - i * restLength,
-    px: anchor.x,
-    py: anchor.y - i * restLength,
-  }))
+  const points = Array.from({ length: segments + 1 }, (_, i) => {
+    const x = anchor.x
+    const y = anchor.y - i * restLength
+    return { x, y, px: x, py: y, ox: x, oy: y } // px/py: previous step (velocity), ox/oy: previous step (drawing)
+  })
+  const view = points.map((p) => ({ x: p.x, y: p.y }))
 
   let accumulator = 0
+  let alpha = 0
   let dragging = false
   let target = { x: anchor.x, y: anchor.y - length }
 
   function fixedStep(t) {
+    for (const p of points) {
+      p.ox = p.x
+      p.oy = p.y
+    }
+
     // 1) Verlet integration (point 0 is pinned to the anchor)
     for (let i = 1; i < points.length; i++) {
       const p = points[i]
-      const vx = (p.x - p.px) * damping
-      const vy = (p.y - p.py) * damping
+      const vx = (p.x - p.px) * damp
+      const vy = (p.y - p.py) * damp
       p.px = p.x
       p.py = p.y
       const wind = windStrength * Math.sin(t * 0.9 + i * 0.35) * (i / segments)
@@ -49,8 +61,8 @@ export function createRope({
     // 2) Pointer drag pulls the tip toward the target
     if (dragging) {
       const tip = points[points.length - 1]
-      tip.x += (target.x - tip.x) * dragStiffness
-      tip.y += (target.y - tip.y) * dragStiffness
+      tip.x += (target.x - tip.x) * stiff
+      tip.y += (target.y - tip.y) * stiff
     }
 
     // 3) Distance constraints (rope cannot stretch), anchor stays pinned
@@ -81,13 +93,52 @@ export function createRope({
     points,
 
     step(dt, elapsed = 0) {
-      // Fixed 60 Hz sub-steps keep the motion identical on 60/120/144 Hz screens
       accumulator += Math.min(dt, 0.05)
       let t = elapsed
       while (accumulator >= STEP) {
         fixedStep(t)
         accumulator -= STEP
         t += STEP
+      }
+      alpha = accumulator / STEP
+    },
+
+    // Points blended between the last two physics steps: draw THESE, not `points`.
+    renderPoints() {
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i]
+        const v = view[i]
+        if (i === 0) {
+          v.x = anchor.x
+          v.y = anchor.y
+        } else {
+          v.x = p.ox + (p.x - p.ox) * alpha
+          v.y = p.oy + (p.y - p.oy) * alpha
+        }
+      }
+      return view
+    },
+
+    renderTip() {
+      return view[view.length - 1]
+    },
+
+    // The page moved by (dx, dy): move the whole rope with it, so it keeps its own motion.
+    // lagX / lagY add a small swing that grows towards the free end.
+    shift(dx, dy, lagX = 0, lagY = 0) {
+      const last = points.length - 1
+      const k = 60 / hz // lag values are written for 60 steps per second
+      lagX *= k
+      lagY *= k
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i]
+        const w = i / last
+        p.x += dx
+        p.y += dy
+        p.ox += dx
+        p.oy += dy
+        p.px += dx + lagX * w
+        p.py += dy + lagY * w
       }
     },
 

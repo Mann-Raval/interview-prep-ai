@@ -1,34 +1,23 @@
-const {Router} = require("express");
+const { Router } = require("express")
 const authController = require("../controllers/auth.controller")
 const authMiddleware = require("../middlewares/auth.middleware")
-const authRouter = Router()
 
-/**
- * @route POST /api/auth/register
- * @description Register a new user
- * @access public
- */
-authRouter.post("/register",authController.registerUserController)
+function createAuthRouter(limiters) {
+    const authRouter = Router()
 
-/**
- * @route POST /api/auth/login
- * @description Login a user
- * @access public
- */
-authRouter.post("/login",authController.loginUserController)
+    /** POST /api/auth/register */
+    authRouter.post("/register", limiters.auth, authController.registerUserController)
 
-/**
- * @route POST /api/auth/logout
- * @description Logout a user
- * @access public
- */
-authRouter.post("/logout",authController.logoutUserController)
+    /** POST /api/auth/login */
+    authRouter.post("/login", limiters.auth, authController.loginUserController)
 
-/**
- * @route GET /api/auth/get-me
- * @description Get current logged in user details
- * @access private
- */
-authRouter.get("/get-me",authMiddleware.authUser, authController.getMeController)
+    /** POST /api/auth/logout */
+    authRouter.post("/logout", authController.logoutUserController)
 
-module.exports = authRouter
+    /** GET /api/auth/get-me */
+    authRouter.get("/get-me", authMiddleware.authUser, authController.getMeController)
+
+    return authRouter
+}
+
+module.exports = createAuthRouter

@@ -78,7 +78,7 @@ function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    minLength={6}
+                    minLength={8}
                     placeholder="At least 6 characters"
                     autoComplete="new-password"
                     aria-invalid={error || undefined}

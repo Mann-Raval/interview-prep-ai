@@ -62,6 +62,8 @@ export default function ReportsPage() {
 
         {reports.map((report) => {
           const hasScore = typeof report.matchScore === 'number' && report.matchScore > 0;
+          const inProgress = report.status === 'queued' || report.status === 'processing';
+          const failed = report.status === 'failed';
           return (
             <div key={report._id} className="group card flex items-center hover:border-accent transition-colors">
             <Link
@@ -74,9 +76,15 @@ export default function ReportsPage() {
                   {new Date(report.createdAt).toLocaleDateString()}
                 </p>
               </div>
+              {inProgress ? (
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--accent-dim)] text-[var(--accent)] animate-pulse">Writing…</span>
+              ) : failed ? (
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--danger-dim)] text-[var(--danger)]">Failed</span>
+              ) : (
               <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${hasScore ? (report.matchScore >= 70 ? 'bg-[var(--success-dim)] text-[var(--success)]' : report.matchScore >= 40 ? 'bg-[var(--warning-dim)] text-[var(--warning)]' : 'bg-[var(--danger-dim)] text-[var(--danger)]') : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--hairline)]'}`}>
-                {hasScore ? `${report.matchScore}%` : 'No score'}
-              </span>
+                  {hasScore ? `${report.matchScore}%` : 'No score'}
+                </span>
+              )}
             </Link>
             <button
               type="button"

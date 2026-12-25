@@ -4,7 +4,6 @@ import { useAuth } from '../hooks/useAuth'
 import { apiClient, getErrorMessage } from '../services/apiClient'
 import { Button } from '../components/ui/Button'
 import { Input, Textarea } from '../components/ui/Input'
-import { HangingResume } from '../components/ui/HangingResume'
 import { FileText, Upload, X, Loader2 } from 'lucide-react'
 
 function InterviewPage() {
@@ -15,7 +14,6 @@ function InterviewPage() {
   const [jobDescription, setJobDescription] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [report, setReport] = useState(null)
   const [dragOver, setDragOver] = useState(false)
   const fileInputRef = useRef(null)
 
@@ -82,7 +80,9 @@ function InterviewPage() {
       formData.append('selfDescription', selfDescription)
       formData.append('jobDescription', jobDescription)
       const data = await apiClient.postWithForm('/interview/', formData)
-      setReport(data.interviewReport || data.report || {})
+      const created = data.interviewReport || {}
+      // the report is written in the background: open its page, which shows progress
+      navigate(`/report/${created.id || created._id}`, { state: { cached: Boolean(data.cached) } })
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -105,12 +105,6 @@ function InterviewPage() {
         </div>
       )}
 
-      {report ? (
-        <div className="card p-6">
-          <p className="text-success font-medium">Report generated.</p>
-          <Button variant="primary" size="sm" className="mt-4" onClick={() => navigate(`/report/${report.id || report._id}`)}>View report</Button>
-        </div>
-      ) : (
         <form onSubmit={handleSubmit} className="space-y-8">
           <div>
             <div
@@ -171,24 +165,13 @@ function InterviewPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Generating report…
+                  Submitting…
                 </>
               ) : 'Generate report'}
             </Button>
             {!canSubmit && !isLoading && <p className="mt-2 text-sm text-text-muted">Complete all three fields to generate your report.</p>}
           </div>
         </form>
-      )}
-
-      {isLoading && (
-        <div className="card p-6 mt-8" aria-live="polite">
-          <HangingResume />
-          <div className="flex items-center justify-center gap-2 mt-4 text-sm text-text-secondary">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Generating your interview prep. This can take a minute.
-          </div>
-        </div>
-      )}
 
       <section className="mt-16 space-y-6">
         <h2 className="text-2xl font-display font-medium">How it works</h2>

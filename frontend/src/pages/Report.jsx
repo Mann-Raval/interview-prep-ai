@@ -1,20 +1,24 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiClient, getErrorMessage } from '../services/apiClient'
 import { Button } from '../components/ui/Button'
 import { ChevronDown, ArrowLeft, Download, FileText, AlertCircle, Loader2, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { SkillGaps } from '../components/ui/SkillGaps'
+import { useReport } from '../hooks/useReport'
+import { ProcessingView } from '../components/report/ProcessingView'
+import { FailedView } from '../components/report/FailedView'
 
 export default function ReportPage() {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const { interviewId } = useParams()
 
-  const [report, setReport] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const location = useLocation()
+  const { report, loading, error, refresh } = useReport(interviewId, { enabled: isAuthenticated })
+  const [retrying, setRetrying] = useState(false)
+  const [retryError, setRetryError] = useState('')
 
   const [downloading, setDownloading] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -26,22 +30,27 @@ export default function ReportPage() {
   const [expandedPlan, setExpandedPlan] = useState({})
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login', { replace: true })
-      return
+    if (!isAuthenticated) navigate('/login', { replace: true })
+  }, [isAuthenticated, navigate])
+
+  const retry = async () => {
+    setRetrying(true)
+    setRetryError('')
+    try {
+      await apiClient.post(`/interview/report/${interviewId}/retry`, {})
+      await refresh()
+    } catch (err) {
+      setRetryError(getErrorMessage(err))
+    } finally {
+      setRetrying(false)
     }
-    const loadReport = async () => {
-      try {
-        const data = await apiClient.get(`/interview/report/${interviewId}`)
-        setReport(data.interviewReport || data)
-      } catch (err) {
-        setError(getErrorMessage(err))
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadReport()
-  }, [isAuthenticated, navigate, interviewId])
+  }
+
+  const cachedNotice = location.state?.cached ? (
+    <p className="mt-4 max-w-xl rounded-xl border border-[var(--hairline)] bg-[var(--accent-dim)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+      You already had a report for these exact inputs, so we opened it instead of using another AI request.
+    </p>
+  ) : null
 
   const downloadPdf = async () => {
     setDownloading(true)
@@ -121,6 +130,13 @@ export default function ReportPage() {
     )
   }
 
+  if (report.status === 'queued' || report.status === 'processing') {
+    return <ProcessingView report={report} notice={cachedNotice} />
+  }
+  if (report.status === 'failed') {
+    return <FailedView report={report} onRetry={retry} retrying={retrying} retryError={retryError} />
+  }
+
   const matchScore = typeof report.matchScore === 'number' ? report.matchScore : null
   const technicalQuestions = report.technicalQuestions || []
   const behavioralQuestions = report.behavioralQuestions || []
@@ -175,6 +191,7 @@ export default function ReportPage() {
             Generated on {formattedDate}
           </p>
         )}
+        {cachedNotice}
       </div>
 
       {/* Main layout */}

@@ -90,11 +90,36 @@ const interviewReportSchema = new mongoose.Schema({
     },
     title: {
         type: String,
-        required: [ true, "Job title is required" ]
-    }
+        // the title only exists once the AI has answered
+        required: [ function () { return this.status === "completed" }, "Job title is required" ]
+    },
+
+    // --- background generation ---
+    // reports created before the queue existed have no status, so they count as completed
+    status: {
+        type: String,
+        enum: [ "queued", "processing", "completed", "failed" ],
+        default: "completed"
+    },
+    error: {
+        code: String,
+        message: String
+    },
+    inputHash: {
+        type: String
+    },
+    model: String,
+    attempts: Number,
+    durationMs: Number,
+    startedAt: Date,
+    completedAt: Date
 }, {
     timestamps: true
 })
+
+interviewReportSchema.index({ user: 1, createdAt: -1 })
+interviewReportSchema.index({ user: 1, inputHash: 1 })
+interviewReportSchema.index({ status: 1, updatedAt: 1 })
 
 
 const interviewReportModel = mongoose.model("InterviewReport", interviewReportSchema);

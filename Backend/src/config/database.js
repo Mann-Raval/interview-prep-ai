@@ -1,13 +1,10 @@
 const mongoose = require("mongoose")
+const { getEnv } = require("./env")
+const logger = require("./logger")
 
-async function connectDB(){
-    try{
-        await mongoose.connect(process.env.MONGO_URI)
-        console.log("Connected to Database")
-    }
-    catch(err){
-        console.log(err)
-    }
+async function connectDB() {
+    await mongoose.connect(getEnv().MONGO_URI, { serverSelectionTimeoutMS: 10000 })
+    logger.info("connected to MongoDB")
 }
 
-module.exports = connectDB;
+module.exports = connectDB
