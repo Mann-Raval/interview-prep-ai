@@ -73,13 +73,6 @@ export default function LandingPage() {
               </>
             )}
           </div>
-
-          <p
-            className="reveal mt-12 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]"
-            style={delay(380)}
-          >
-            Match score / Questions / Skill gaps / Study plan / Resume PDF
-          </p>
         </div>
 
         <div className="reveal lg:col-span-5" style={delay(200)}>
@@ -92,15 +85,15 @@ export default function LandingPage() {
       </div>
 
       <section className="mt-24 md:mt-32">
-        <p className="eyebrow">How it works</p>
-        <ol className="mt-8 border-y border-[var(--hairline)]">
+        <h2 className="font-display text-3xl font-medium tracking-[-0.03em] text-[var(--text-primary)] md:text-4xl">How it works</h2>
+        <ol className="mt-10 border-y border-[var(--hairline)]">
           {STEPS.map((s, i) => (
             <li
               key={s.title}
               className="reveal grid grid-cols-[2.5rem_1fr] items-baseline gap-x-6 gap-y-3 border-b border-[var(--hairline)] py-8 last:border-b-0 md:grid-cols-[6rem_1fr_1fr]"
               style={delay(100 + i * 100)}
             >
-              <span className="font-mono text-sm text-[var(--text-muted)]">0{i + 1}</span>
+              <span className="font-display text-lg font-medium tabular-nums text-[var(--accent)]">0{i + 1}</span>
               <h3 className="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--text-primary)] md:text-3xl">
                 {s.title}
               </h3>

@@ -51,8 +51,8 @@ export function ProcessingView({ report, notice }) {
           <Step state={queued ? 'todo' : 'active'}>Reading your resume and writing the report</Step>
         </ul>
 
-        <p className="mt-6 font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          Elapsed {mmss(seconds)}
+        <p className="mt-6 text-sm tabular-nums text-[var(--text-muted)]">
+          Time so far: {mmss(seconds)}
         </p>
         <div className="mt-8">
           <Button as={Link} to="/reports" variant="glass">Go to my reports</Button>

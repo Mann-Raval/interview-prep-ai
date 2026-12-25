@@ -463,7 +463,7 @@ export function HangingResume({ className = '' }) {
   return (
     <div ref={anchorRef} className={`relative h-[440px] md:h-[560px] ${className}`}>
       <p
-        className={`absolute bottom-0 left-1/2 -translate-x-1/2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)] transition-opacity duration-500 select-none ${
+        className={`absolute bottom-0 left-1/2 -translate-x-1/2 text-sm font-medium text-[var(--text-muted)] transition-opacity duration-500 select-none ${
           dragged ? 'opacity-0' : 'opacity-100'
         }`}
       >

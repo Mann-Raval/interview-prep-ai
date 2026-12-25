@@ -3,6 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { Moon, Sun, X, Menu } from 'lucide-react'
 import { Button } from './ui/Button'
+import { Logo } from './Logo'
 import { cn } from '../lib/utils'
 
 const APP_LINKS = [
@@ -89,11 +90,8 @@ export function Header() {
           style={{ background: 'linear-gradient(to bottom, var(--bg-base) 25%, transparent)' }}
         />
         <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-6">
-          <Link
-            to="/"
-            className="pointer-events-auto font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]"
-          >
-            Interview Prep AI
+          <Link to="/" className="pointer-events-auto" aria-label="Interview Prep AI, home">
+            <Logo />
           </Link>
 
           <nav
@@ -161,9 +159,7 @@ export function Header() {
           className="fixed inset-0 z-50 flex flex-col bg-[var(--bg-base)]/95 px-6 pt-4 backdrop-blur-xl md:hidden"
         >
           <div className="flex h-12 items-center justify-between">
-            <span className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              Interview Prep AI
-            </span>
+            <Logo />
             <button
               type="button"
               onClick={closeMenu}

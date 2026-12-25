@@ -37,8 +37,8 @@ export function SkillGaps({ gaps = [], columns = 1, className = '' }) {
               />
             ))}
           </span>
-          <span className="min-w-0 flex-1 text-sm leading-snug text-[var(--text-primary)]">{skill}</span>
-          <span className="shrink-0 pt-[3px] font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+          <span className="min-w-0 flex-1 text-[15px] leading-snug text-[var(--text-primary)]">{skill}</span>
+          <span className="shrink-0 pt-px text-xs font-medium text-[var(--text-muted)]">
             {level.label}
           </span>
         </li>

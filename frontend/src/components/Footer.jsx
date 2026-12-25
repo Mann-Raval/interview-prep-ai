@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { Logo } from './Logo'
 
 export function Footer() {
   const { isAuthenticated, logout } = useAuth()
@@ -19,8 +20,8 @@ export function Footer() {
     <footer className="border-t border-[var(--hairline)] py-12 mt-auto text-[var(--text-secondary)]">
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-[var(--hairline)]">
         <div className="md:col-span-2 space-y-3">
-          <Link to="/" className="font-display font-medium text-lg text-[var(--text-primary)]">
-            Interview Prep AI
+          <Link to="/" aria-label="Interview Prep AI, home" className="inline-block">
+            <Logo size={28} />
           </Link>
           <p className="text-sm text-[var(--text-secondary)] max-w-sm leading-relaxed">
             Interview prep built from your resume and the job description.
@@ -28,7 +29,7 @@ export function Footer() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">Product</h3>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Product</h3>
           <ul className="space-y-2 text-sm">
             <li>
               <Link to="/" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
@@ -53,7 +54,7 @@ export function Footer() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">Account</h3>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Account</h3>
           <ul className="space-y-2 text-sm">
             {!isAuthenticated ? (
               <>
